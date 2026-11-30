@@ -178,8 +178,46 @@
   <b>为什么这样省 token（集群存在的唯一理由）</b>：子 agent 干活时读的几十个文件、跑测试的输出、试错过程——全部留在它自己的脑子里，随销毁消失。主对话只留一张回报单。若主 agent 亲自干，这些中间过程会全部灌进对话历史，之后你每说一句话，都要为"越来越长的历史"重复付费。
 </div>
 
-<!-- ═══ ④ 花名册 ═══ -->
-<h2>④ 子 agent 花名册 —— 越危险的活，工具越少</h2>
+<!-- ═══ ⑤ 多厂商集群 ═══ -->
+<h2>④ 多厂商集群接线 —— 壳生壳（2026-12-01 拍板方案）</h2>
+<p class="lead">配套文档：<a href="../30-agent/10-多厂商集群-需求分析.md">需求分析</a> · <a href="../30-agent/11-多厂商集群-功能设计.md">功能设计（字典 schema / 派工模板 / 决策表）</a>。本节是精简可视化版。</p>
+
+<div class="lane">
+  <h3>一根电话线的约束（源码取证 v2.1.332）<span class="badge b-fact">实测</span></h3>
+  <div class="flow">
+    <div class="fstep">一个会话<br>一个 BASE_URL + key</div>
+    <div class="fsep">→</div>
+    <div class="fstep block">原生子 agent 全部继承这根连接<br>跨厂商派工走 Agent 工具走不通</div>
+    <div class="fsep">→</div>
+    <div class="fstep pass">解法：壳生壳<br>Bash 拉起 claude -p，注入另一家 env</div>
+  </div>
+
+  <h3 style="margin-top:16px">派工决策表（评估标准，AGENTS.md §二·6 指向）<span class="badge b-rule">现行规则</span></h3>
+  <div class="flow">
+    <div class="fstep">小活·来回多<small>主 agent 自己干</small></div>
+    <div class="fsep" style="color:var(--amber)">|</div>
+    <div class="fstep">大活·同厂商<small>原生 Agent 工具子 agent</small></div>
+    <div class="fsep" style="color:var(--amber)">|</div>
+    <div class="fstep pass">大活·跨厂商<small>查字典 → 派工器 → claude -p（迭代用 --resume）</small></div>
+    <div class="fsep" style="color:var(--amber)">|</div>
+    <div class="fstep block">小活·跨厂商<small>不派，双输</small></div>
+  </div>
+
+  <h3 style="margin-top:16px">你只维护字典，连接细节派工器吞掉<span class="badge b-rule">现行规则</span></h3>
+  <div class="flow">
+    <div class="fstep">新增模型 = 加一个 json<small>~/.claude/model-dict/&lt;厂商&gt;.json<br>url / model / key_env（只存变量名）</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep">主 agent 点名派工<small>读字典 → 注入 env → claude -p</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep pass">收回报单，子壳销毁<small>中间过程不进主对话历史</small></div>
+  </div>
+  <div class="callout">
+    <b>成本真相</b>：每次派发付一次开局费（系统提示词+规则+任务书，估算 20-30k）。派工不是省钱动作，是"换脑 + 保主对话干净"的动作——活越大越划算，小活高频派发是纯浪费。key 全程不落盘，字典只存环境变量名。
+  </div>
+</div>
+
+<!-- ═══ ⑤ 花名册 ═══ -->
+<h2>⑤ 子 agent 花名册 —— 越危险的活，工具越少</h2>
 <p class="lead"><span class="badge b-mech">机制</span> 除 worker 是你自定义的，其余为 Claude Code 内置类型。</p>
 
 <table class="roster">
