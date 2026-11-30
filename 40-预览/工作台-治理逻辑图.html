@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AgentManageSystem · 治理与判断逻辑图</title>
+<style>
+  :root{
+    --ink:#1f2430; --paper:#f6f7f9; --line:#c9cfda;
+    --rule:#2563eb;      /* 现行规则 = 蓝 */
+    --draft:#d97706;     /* 待拍板 = 琥珀 */
+    --ok:#059669;        /* 通过/放行 = 绿 */
+    --stop:#dc2626;      /* 禁止/拦截 = 红 */
+    --node:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 20px 60px;background:var(--paper);color:var(--ink);
+       font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto}
+
+  /* ── 页头标注（预览规范要求） ── */
+  header{border:1px solid var(--line);background:var(--node);border-radius:10px;padding:14px 18px;margin-bottom:22px}
+  header h1{margin:0 0 6px;font-size:19px}
+  header p{margin:3px 0;color:#5b6472;font-size:12.5px}
+  .badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:600;vertical-align:1px}
+  .b-rule{background:#dbeafe;color:var(--rule)}
+  .b-draft{background:#fef3c7;color:var(--draft)}
+
+  /* ── 节标题 ── */
+  h2{font-size:16px;margin:34px 0 14px;padding-left:10px;border-left:4px solid var(--rule)}
+
+  /* ── 流程节点 ── */
+  .node{background:var(--node);border:1.5px solid var(--line);border-radius:9px;
+        padding:10px 16px;margin:0 auto;max-width:560px;text-align:center}
+  .node b{font-size:14.5px}
+  .node .sub{display:block;font-size:12px;color:#5b6472;margin-top:3px}
+  .node.start{border-color:var(--ink);border-width:2px;font-weight:700}
+  .node.gate{border-color:var(--rule);border-width:2px}
+  .node.draft{border-style:dashed;border-color:var(--draft)}
+  .arrow{width:0;margin:0 auto;text-align:center;color:#8a93a3;font-size:15px;line-height:1.1;padding:2px 0}
+  .arrow::before{content:"▼";display:inline-block}
+  .alabel{font-size:11.5px;color:#5b6472;text-align:center;margin-top:-2px}
+
+  /* ── 分支行 ── */
+  .branch{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+  .branch .node{max-width:300px;flex:1 1 240px;margin:0}
+  .split{border-top:2px solid var(--line);max-width:70%;margin:0 auto;position:relative;height:10px}
+  .split::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--line)}
+
+  /* ── 判断点卡片 ── */
+  .judge{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+  .jcard{background:var(--node);border:1.5px solid var(--line);border-radius:9px;padding:12px 14px}
+  .jcard h3{margin:0 0 6px;font-size:13.5px}
+  .jcard ol{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#39404d}
+  .tag{float:right;font-size:10.5px;padding:1px 8px;border-radius:99px}
+
+  /* ── 泳道 ── */
+  .lane{border:1.5px dashed var(--rule);border-radius:10px;padding:14px 16px;background:#f0f5ff;margin-top:8px}
+  .lane h3{margin:0 0 10px;font-size:13.5px;color:var(--rule)}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .fstep{flex:1 1 130px;background:#fff;border:1.5px solid var(--line);border-radius:8px;
+         padding:8px 10px;text-align:center;font-size:12.5px;position:relative}
+  .fstep small{display:block;color:#5b6472;font-size:11px;margin-top:2px}
+  .fsep{align-self:center;padding:0 6px;color:#8a93a3;font-weight:700}
+  .fstep.pass{border-color:var(--ok)}
+  .fstep.block{border-color:var(--stop)}
+  .fstep.hold{border-color:var(--draft);border-style:dashed}
+
+  /* ── 状态条 ── */
+  .states{display:flex;gap:0;justify-content:center;flex-wrap:wrap;align-items:center}
+  .st{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 18px;font-weight:600;font-size:13px}
+  .st.on{border-color:var(--rule);color:var(--rule)}
+  .stsep{padding:0 10px;color:#8a93a3;font-weight:700}
+
+  .legend{margin-top:36px;font-size:12px;color:#5b6472;border-top:1px solid var(--line);padding-top:12px}
+  .legend .badge{margin-right:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>AgentManageSystem · 治理与判断逻辑图</h1>
+  <p><b>用途</b>：展示一个任务进入本工作区后，经过哪些闸门与判断点、规则如何被执行、git 安全带如何兜底。</p>
+  <p><b>覆盖范围</b>：AGENTS.md 全部硬规则 + 2026-11-30 红队讨论产出的新增防线（尚未落盘）。</p>
+  <p><b>对应文档</b>：AGENTS.md、CLAUDE.md（我的理解 / 开放张力）、00-管理模型/01-规划方法.md</p>
+  <p><b>图例</b>：<span class="badge b-rule">现行规则</span> = AGENTS.md 已生效 &nbsp;·&nbsp; <span class="badge b-draft">待拍板</span> = 本次讨论提出、尚未写入规则</p>
+</header>
+
+<!-- ═══════════ 主流程 ═══════════ -->
+<h2>① 任务主流程：分诊闸门</h2>
+
+<div class="node start">任务到达<span class="sub">用户指令 / agent 自身发现的待办</span></div>
+<div class="arrow"></div>
+<div class="node gate">分诊 <span class="sub">AGENTS.md §二·5 —— 先归类，再决定走哪条路</span></div>
+<div class="split"></div>
+<div class="branch">
+  <div class="node"><b>查询 / 事实</b><span class="sub">直接答：一句话结论 + 依据</span></div>
+  <div class="node"><b>小改</b><span class="sub">直接做 → 汇报：做了什么 / 跳过什么 / 待确认</span></div>
+  <div class="node" style="border-color:var(--rule);border-width:2px"><b>D 类大改 / E 类不可逆</b><span class="sub">停下 → 进入规划闸门 ↓</span></div>
+</div>
+<div class="arrow"></div>
+<div class="node gate">规划落盘 → <b>05-规划/&lt;日期&gt;-&lt;主题&gt;.md</b><span class="sub">三支柱：实施步骤 / 涉及文件与位置 / 验证方式（D 类加架构理由，E 类加约束）</span></div>
+<div class="arrow"></div>
+<div class="node gate">用户拍板？<span class="sub">状态流转：草案 → 已拍板 → 已执行 → 已归档；未拍板不得执行</span></div>
+<div class="arrow"></div>
+<div class="alabel">—— 否：停，状态留在「草案」　|　是：进入执行 ↓ ——</div>
+<div class="node">执行 <span class="sub">以计划文件为唯一事实来源，不依赖对话历史；执行前重新读计划</span></div>
+<div class="arrow"></div>
+<div class="node">完工汇报 + 归档<span class="sub">没验证就说没验证；状态 → 已归档</span></div>
+
+<!-- ═══════════ 判断环 ═══════════ -->
+<h2>② 执行期判断环：碰到这四种情况走岔路</h2>
+<p style="color:#5b6472;font-size:12.5px;margin-top:-6px">执行中的任何时刻命中下列触发器，先走岔路处理，再回到主流程。</p>
+
+<div class="judge">
+  <div class="jcard">
+    <span class="tag b-rule">现行规则</span>
+    <h3>触发器 1 · 我的理解和规则打架</h3>
+    <ol>
+      <li>行动仍按 AGENTS.md，不擅自偏离</li>
+      <li>记入 CLAUDE.md「开放张力」表</li>
+      <li>对话中向用户提出</li>
+      <li>用户拍板 → 结论升级进 AGENTS.md，张力条目删除</li>
+    </ol>
+  </div>
+  <div class="jcard">
+    <span class="tag b-draft">待拍板</span>
+    <h3>触发器 2 · 有人（含我）想改 AGENTS.md</h3>
+    <ol>
+      <li><b style="color:var(--stop)">禁止直接改规则文件</b></li>
+      <li>只能在对话或 05-规划 提案</li>
+      <li>用户亲自修改</li>
+      <li>git 历史留痕，越权可追溯</li>
+    </ol>
+  </div>
+  <div class="jcard">
+    <span class="tag b-rule">现行规则（部分）</span>
+    <h3>触发器 3 · 要引用一份 HTML 原型</h3>
+    <ol>
+      <li>原型散布 3 处（40-预览 / 10-skill / 20-memory 预览稿）</li>
+      <li><b>先确认哪份是现行</b>：问用户或查规划文件</li>
+      <li>不默认「文件最新 = 现行」</li>
+    </ol>
+  </div>
+  <div class="jcard">
+    <span class="tag b-rule">现行规则</span>
+    <h3>触发器 4 · 要引用一个真实路径</h3>
+    <ol>
+      <li>先确认路径存在</li>
+      <li>不确定 → 写「待确认」，<b style="color:var(--stop)">不编</b></li>
+      <li>涉及 E 盘运行时目录 → 只读，绝不删改</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ═══════════ git 泳道 ═══════════ -->
+<h2>③ git 安全带（泳道：与所有流程并行生效）</h2>
+
+<div class="lane">
+  <h3>每个任务的生命周期 <span class="badge b-draft">待拍板</span></h3>
+  <div class="flow">
+    <div class="fstep">开工前 commit<small>锁定基线，写任务名</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep">干活<small>任何 agent 的改动都被跟踪</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep">完工后 commit<small>并行覆盖可检测、可回滚</small></div>
+  </div>
+
+  <h3 style="margin-top:16px">新文件入库判断链 <span class="badge b-draft">待拍板</span></h3>
+  <div class="flow">
+    <div class="fstep">新文件要入库</div>
+    <div class="fsep">→</div>
+    <div class="fstep hold">命中 .gitignore？<small>引入-记忆数据/ · *.local.json · .obsidian/ · .superdesign/ · _待删-*</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep block">是 → 不入库<small>运行时快照与本地配置永不进历史</small></div>
+    <div class="fsep" style="color:var(--ok)">否 ↓</div>
+    <div class="fstep hold">密钥扫描<small>sk- · api_key · token · Bearer …</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep block">命中 → 先脱敏再入库</div>
+    <div class="fsep" style="color:var(--ok)">干净 ↓</div>
+    <div class="fstep pass">入库 ✓</div>
+  </div>
+
+  <h3 style="margin-top:16px">远程推送闸门 <span class="badge b-draft">待拍板</span></h3>
+  <div class="flow">
+    <div class="fstep">仓库默认无 remote<small>数据不出本机</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep hold">用户提出推远程？</div>
+    <div class="fsep">→</div>
+    <div class="fstep block">先全历史密钥复查<small>历史里的东西删文件删不掉</small></div>
+    <div class="fsep">→</div>
+    <div class="fstep pass">复查通过才允许 push</div>
+  </div>
+</div>
+
+<!-- ═══════════ 状态条 ═══════════ -->
+<h2>④ 计划文档状态流转</h2>
+<div class="states">
+  <div class="st">草案</div><div class="stsep">→</div>
+  <div class="st on">已拍板</div><div class="stsep">→</div>
+  <div class="st">已执行</div><div class="stsep">→</div>
+  <div class="st">已归档</div>
+</div>
+<p style="text-align:center;color:#5b6472;font-size:12px">闸门只在「草案 → 已拍板」处：拍板是唯一的人工关卡，其余状态由执行结果自然推进。</p>
+
+<div class="legend">
+  <p><b>诚实声明</b>：图中标 <span class="badge b-draft">待拍板</span> 的部分（git 安全带、规则文件保护、模板豁免、01-规划方法的状态处理）来自 2026-11-30 红队讨论，<b>尚未写入任何规则文件</b>，在你拍板前不生效。标 <span class="badge b-rule">现行规则</span> 的部分以 AGENTS.md / CLAUDE.md 现文为准。</p>
+</div>
+
+</div>
+</body>
+</html>

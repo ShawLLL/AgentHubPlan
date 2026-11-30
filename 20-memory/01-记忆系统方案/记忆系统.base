@@ -1,0 +1,86 @@
+filters:
+  and:
+    - file.ext == "md"
+formulas:
+  doc_category: if(file.path == "README.md", "导航索引", if(file.name == "06-本机现状盘点", "事实输入", "当前方案"))
+  doc_status: if(formula.doc_category == "事实输入", "reference", "current")
+  doc_order: if(file.path == "README.md", 0, if(file.name == "00-项目设计方案", 10, if(file.name == "01-核心流程逻辑图", 20, if(file.name == "02-用户场景与页面任务流", 30, if(file.name == "03-智能存储工具-功能方案", 40, if(file.name == "04-智能存储工具-技术架构设计", 50, if(file.name == "05-管理工具-功能方案", 60, 70)))))))
+properties:
+  file.name:
+    displayName: 文档
+  formula.doc_category:
+    displayName: 分类
+  formula.doc_status:
+    displayName: 当前效力
+  formula.doc_order:
+    displayName: 阅读顺序
+  file.folder:
+    displayName: 所在目录
+  file.links:
+    displayName: 关联到的文档
+  file.backlinks:
+    displayName: 被哪些文档引用
+  file.mtime:
+    displayName: 修改时间
+views:
+  - type: table
+    name: 00 · 工作入口
+    filters:
+      and:
+        - formula.doc_status == "current"
+    order:
+      - file.name
+      - formula.doc_category
+      - formula.doc_status
+      - formula.doc_order
+      - file.links
+      - file.backlinks
+    sort:
+      - property: formula.doc_order
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    columnSize:
+      file.links: 329
+  - type: table
+    name: 01 · 当前方案
+    filters:
+      or:
+        - formula.doc_category == "当前方案"
+        - formula.doc_category == "导航索引"
+    order:
+      - file.name
+      - formula.doc_category
+      - formula.doc_order
+      - file.folder
+      - file.links
+      - file.backlinks
+      - file.mtime
+    sort:
+      - property: formula.doc_order
+        direction: ASC
+  - type: table
+    name: 02 · 事实输入
+    filters:
+      and:
+        - formula.doc_status == "reference"
+    order:
+      - file.name
+      - formula.doc_category
+      - formula.doc_order
+      - file.links
+      - file.backlinks
+      - file.mtime
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 03 · 关系与反向链接
+    groupBy:
+      property: formula.doc_category
+      direction: ASC
+    order:
+      - file.name
+      - file.links
+      - file.backlinks
+      - file.folder

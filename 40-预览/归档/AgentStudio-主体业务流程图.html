@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio · 主体业务流程图</title>
+<!--
+  用途：Agent Studio（多 agent 管理项目）主体业务流程的可视化说明，图 + 文字看通全部业务
+  覆盖范围：主链路（启动→扫描→读取→展示→编辑校验→写盘生效）、写盘安全链、4 条旁支流程、4 条不变式、异常路径
+  对应文档：30-agent/01-AgentStudio功能产品文档.md  §[页面与核心流程]
+  数据来源：实读 E:\claudeProjects\agent-studio\backend\main.py 与 mockup/index.html —— 非示例数据
+  零外部依赖：单文件、内联样式与脚本，离线可看
+-->
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --line:#e9e3d6; --line-soft:#f0ebe0;
+  --text:#14171e; --muted:#3a4256; --dim:#7c7a72;
+  --primary:#2f6f5e; --primary-soft:#2f6f5e14;
+  --warn:#c97b3f; --warn-soft:#c97b3f14;
+  --err:#b06367; --err-soft:#b0636714;
+  --sans:"Outfit","Microsoft YaHei","PingFang SC","Source Han Sans SC","Noto Sans CJK SC","Hiragino Sans GB",sans-serif;
+  --serif:"DM Serif Display","Source Han Serif SC","Noto Serif CJK SC","Songti SC",Georgia,serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:14.5px;line-height:1.6;font-weight:400;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ---------- 页头 ---------- */
+.meta{
+  border-bottom:1px solid var(--line);background:var(--card);
+}
+.meta-in{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  font-size:11.5px;color:var(--dim);
+}
+.meta-in > div{padding:9px 0;border-right:1px solid var(--line-soft)}
+.meta-in > div:last-child{border-right:none}
+.meta-in b{display:block;color:var(--muted);font-weight:600;font-size:10.5px;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.meta-in code{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+
+/* ---------- Hero ---------- */
+.hero{padding:52px 0 8px}
+.kicker{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--primary);
+  background:var(--primary-soft);border:1px solid #2f6f5e26;border-radius:20px;
+  padding:4px 11px;margin-bottom:18px;
+}
+h1{
+  font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.22;
+  letter-spacing:-.005em;margin:0 0 14px;
+}
+.lede{font-size:16px;color:var(--muted);max-width:74ch;margin:0 0 26px}
+
+/* ---------- 指标条 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--primary)}
+.stat span{font-size:12px;color:var(--dim)}
+
+/* ---------- Section ---------- */
+section{padding:44px 0 0}
+h2{
+  font-family:var(--serif);font-weight:400;font-size:23px;margin:0 0 6px;
+  display:flex;align-items:center;gap:10px;
+}
+h2 svg{color:var(--primary);flex:0 0 auto}
+.sub{color:var(--dim);font-size:13px;margin:0 0 22px}
+
+/* ---------- 主链路 ---------- */
+.flow{
+  display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr 26px 1fr;
+  align-items:stretch;gap:0;
+}
+.node{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 15px 13px;display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+.node .n{display:flex;align-items:center;gap:6px}
+.node .n svg{color:var(--primary);width:16px;height:16px}
+.node .n em{
+  font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--dim);
+  border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-left:auto;
+}
+.node h3{font-size:13.5px;margin:0;font-weight:600;white-space:nowrap}
+.node p{font-size:12.5px;color:var(--muted);margin:0;line-height:1.55}
+.node .out{
+  font-family:var(--mono);font-size:10.5px;color:var(--dim);
+  border-top:1px dashed var(--line);padding-top:7px;margin-top:auto;
+}
+.node.gate{border-color:#c97b3f40;background:linear-gradient(180deg,#c97b3f08,#fff 42%)}
+.node.gate .n svg{color:var(--warn)}
+.arrow{display:flex;align-items:center;justify-content:center;color:#c3bcac}
+
+/* ---------- 回路说明 ---------- */
+.loopnote{
+  margin-top:14px;display:flex;align-items:center;gap:9px;font-size:12.5px;
+  color:var(--muted);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:9px 13px;box-shadow:0 2px 8px rgba(0,0,0,.03);
+}
+.loopnote svg{color:var(--primary);flex:0 0 auto}
+
+/* ---------- 逐段说明 ---------- */
+.node{min-width:0}
+.node p{overflow-wrap:anywhere}
+.stage-detail{margin-top:30px}
+.stage-detail h3{
+  font-family:var(--serif);font-weight:400;font-size:18px;margin:0 0 4px;
+  display:flex;align-items:center;gap:8px;
+}
+.stage-detail h3 svg{color:var(--primary);flex:0 0 auto}
+.stages{list-style:none;margin:0;padding:0}
+.stages li{
+  display:grid;grid-template-columns:148px 1fr;gap:18px;
+  padding:13px 0;border-top:1px solid var(--line-soft);
+}
+.stages li:first-child{border-top:1px solid var(--line)}
+.st-head{display:flex;align-items:center;gap:8px}
+.st-no{
+  font-family:var(--mono);font-size:10.5px;color:var(--primary);
+  background:var(--primary-soft);border:1px solid #2f6f5e26;border-radius:5px;padding:0 5px;
+}
+.stages h4{margin:0;font-size:14px;font-weight:600}
+.st-b p{margin:0 0 5px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.st-b p:last-child{margin-bottom:0}
+.st-b .k{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;color:var(--dim);
+  border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:8px;
+}
+@media(max-width:700px){
+  .stages li{grid-template-columns:1fr;gap:7px}
+}
+/* ---------- 安全链 ---------- */
+.chain{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.timeline{list-style:none;padding:0;margin:0;position:relative}
+.timeline::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;background:var(--primary);opacity:.3}
+.timeline li{position:relative;padding:0 0 20px 32px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{
+  content:"";position:absolute;left:2px;top:5px;width:14px;height:14px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--primary);
+}
+.timeline h4{margin:0 0 3px;font-size:13.5px;font-weight:600}
+.timeline p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+.timeline code{font-family:var(--mono);font-size:11px;background:var(--primary-soft);
+  color:var(--primary);padding:1px 5px;border-radius:4px}
+.guard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.guard h4{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.guard ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.guard li{margin-bottom:7px}
+.guard li:last-child{margin-bottom:0}
+.guard li b{color:var(--text);font-weight:600}
+
+/* ---------- 旁支 ---------- */
+.branches{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.branch{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.branch h4{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.branch h4 svg{color:var(--primary)}
+.branch .why{font-size:12px;color:var(--dim);margin:0 0 11px}
+.branch ol{margin:0;padding-left:20px;font-size:12.5px;color:var(--muted)}
+.branch ol li{margin-bottom:5px}
+.branch ol li:last-child{margin-bottom:0}
+.branch code{font-family:var(--mono);font-size:11px;background:var(--line-soft);
+  padding:1px 5px;border-radius:4px;color:var(--muted)}
+
+/* ---------- 不变式 ---------- */
+.invariants{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.inv{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;
+  display:flex;gap:12px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.inv .mark{
+  flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--primary-soft);
+  color:var(--primary);display:grid;place-items:center;
+}
+.inv h4{margin:0 0 3px;font-size:13.5px;font-weight:600}
+.inv p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.55}
+
+/* ---------- 表格 ---------- */
+table{width:100%;border-collapse:collapse;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:12.5px}
+th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--dim);padding:10px 14px;border-bottom:1px solid var(--line);background:#fbf9f4}
+td{padding:10px 14px;border-bottom:1px solid var(--line-soft);color:var(--muted);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td b{color:var(--text);font-weight:600}
+td code{font-family:var(--mono);font-size:11px;background:var(--line-soft);padding:1px 5px;border-radius:4px}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:5px}
+.tag.err{background:var(--err-soft);color:var(--err)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--primary-soft);color:var(--primary)}
+
+/* ---------- 页脚 ---------- */
+footer{margin-top:56px;padding:24px 0 40px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--dim);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer code{font-family:var(--mono);font-size:11px}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:900px){
+  .flow{grid-template-columns:1fr;gap:0}
+  .arrow{transform:rotate(90deg);height:26px}
+  .chain,.branches,.invariants{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .meta-in{grid-template-columns:repeat(2,1fr)}
+  .meta-in > div:nth-child(2){border-right:none}
+  h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div class="meta">
+  <div class="wrap"><div class="meta-in">
+    <div><b>用途</b>主体业务流程的可视化说明</div>
+    <div><b>覆盖范围</b>主链路 · 安全链 · 旁支 · 不变式 · 异常</div>
+    <div><b>对应文档</b><code>30-agent/01-AgentStudio功能产品文档.md</code></div>
+    <div><b>数据来源</b>实读源码，非示例数据</div>
+  </div></div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="kicker">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+      Agent Studio · 多 agent 管理项目
+    </span>
+    <h1>主体业务流程：配置面的一条主链路</h1>
+    <p class="lede">
+      Agent Studio 不调度 agent、不执行任务，它只做一件事——<b>让人安全地改 Claude Code 的 agent 配置</b>。
+      整条业务就是一条主链路：<b>扫描发现 → 读取定义 → 三栏展示 → 编辑校验 → 备份写盘 → 热加载生效</b>，
+      四个旁支挂在主链上。任何时候都有一条不变式压着：<b>页面所见即 Claude Code 所读</b>。
+    </p>
+    <div class="stats">
+      <div class="stat"><b>6</b><span>主链路阶段</span></div>
+      <div class="stat"><b>4</b><span>旁支流程</span></div>
+      <div class="stat"><b>9+4</b><span>校验规则（error / warning）</span></div>
+      <div class="stat"><b>0</b><span>影子数据库，直接读写真实文件</span></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6M3 12h10M3 18h7"/><circle cx="18" cy="6" r="3"/><circle cx="19" cy="18" r="3"/></svg>
+      主体业务流程 · 主链路
+    </h2>
+    <p class="sub">从进程启动到 Claude Code 实际加载配置，完整走一遍。</p>
+
+    <div class="flow">
+      <div class="node">
+        <div class="n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3v4M3 5h4M6 17v4M4 19h4M13 3l2 3 4-1-2 4 2 4-4-1-2 3-2-3-4 1 2-4-2-4 4 1z"/></svg>
+          <h3>启动</h3><em>01</em>
+        </div>
+        <p>起服务读配置</p>
+        <div class="out">产出 · 作用域模型</div>
+      </div>
+
+      <div class="arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+
+      <div class="node">
+        <div class="n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <h3>扫描发现</h3><em>02</em>
+        </div>
+        <p>找出可用作用域</p>
+        <div class="out">产出 · scopes[]</div>
+      </div>
+
+      <div class="arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+
+      <div class="node">
+        <div class="n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <h3>读取定义</h3><em>03</em>
+        </div>
+        <p>解析定义与嵌套块</p>
+        <div class="out">产出 · agents[]</div>
+      </div>
+
+      <div class="arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+
+      <div class="node">
+        <div class="n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 9h12"/></svg>
+          <h3>三栏展示</h3><em>04</em>
+        </div>
+        <p>列表·卡片·编辑</p>
+        <div class="out">产出 · 界面状态</div>
+      </div>
+
+      <div class="arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+
+      <div class="node gate">
+        <div class="n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h3>编辑与校验</h3><em>05</em>
+        </div>
+        <p><b>error 阻断写盘</b></p>
+        <div class="out">产出 · report</div>
+      </div>
+
+      <div class="arrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+
+      <div class="node">
+        <div class="n">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+          <h3>写盘与生效</h3><em>06</em>
+        </div>
+        <p>备份替换即生效</p>
+        <div class="out">产出 · 真实 .md 文件</div>
+      </div>
+    </div>
+
+    <div class="stage-detail">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        逐段说明 · 六个阶段各自在干什么
+      </h3>
+      <p class="sub">图上看走向，这里看每一步的输入、处理与产出。</p>
+      <ol class="stages">
+        <li>
+          <div class="st-head"><span class="st-no">01</span><h4>启动</h4></div>
+          <div class="st-b">
+            <p><span class="k">输入</span>命令行参数、工具自身配置 <code>data/settings.json</code></p>
+            <p><span class="k">处理</span>uvicorn 起 FastAPI 服务，读配置拿到扫描根与端口</p>
+            <p><span class="k">产出</span>内存中的作用域模型；服务默认绑 <code>127.0.0.1:4317</code>，不监听外网</p>
+          </div>
+        </li>
+        <li>
+          <div class="st-head"><span class="st-no">02</span><h4>扫描发现</h4></div>
+          <div class="st-b">
+            <p><span class="k">输入</span>扫描根（默认 <code>E:\claudeProjects</code>，深度上限 4）</p>
+            <p><span class="k">处理</span><code>os.walk</code> 找出含 <code>.claude</code> 的目录 → 生成全局 + 各项目作用域</p>
+            <p><span class="k">产出</span><code>scopes[]</code>：全局指向 <code>~/.claude/agents</code>，项目指向 <code>&lt;root&gt;/.claude/agents</code></p>
+          </div>
+        </li>
+        <li>
+          <div class="st-head"><span class="st-no">03</span><h4>读取定义</h4></div>
+          <div class="st-b">
+            <p><span class="k">输入</span>各作用域下的 <code>agents/*.md</code></p>
+            <p><span class="k">处理</span>解析 frontmatter（17 个已知字段），未知字段进 <code>extra</code></p>
+            <p><span class="k">产出</span><code>agents[]</code> 结构化定义；嵌套块原文进 <code>_blocks</code>，mcpServers / hooks 不丢</p>
+          </div>
+        </li>
+        <li>
+          <div class="st-head"><span class="st-no">04</span><h4>三栏展示</h4></div>
+          <div class="st-b">
+            <p><span class="k">输入</span><code>scopes[]</code> + <code>agents[]</code></p>
+            <p><span class="k">处理</span>左：作用域列表；中：agent 卡片；右：编辑器 + 实时 <code>.md</code> 预览</p>
+            <p><span class="k">产出</span>界面状态 —— 此时尚未落盘</p>
+          </div>
+        </li>
+        <li>
+          <div class="st-head"><span class="st-no">05</span><h4>编辑与校验</h4></div>
+          <div class="st-b">
+            <p><span class="k">输入</span>编辑器里的表单改动</p>
+            <p><span class="k">处理</span>前端即时校验给反馈 → 后端 <code>validate_agent</code> 复校（9 条 error / 4 条 warning）</p>
+            <p><span class="k">产出</span><code>report</code>；有 error 返回 HTTP 400，<b>不写盘</b></p>
+          </div>
+        </li>
+        <li>
+          <div class="st-head"><span class="st-no">06</span><h4>写盘与生效</h4></div>
+          <div class="st-b">
+            <p><span class="k">输入</span>通过校验的 agent 定义</p>
+            <p><span class="k">处理</span>改名清理 → 备份 → 原子替换（写 <code>.tmp</code> 后 <code>replace()</code>）</p>
+            <p><span class="k">产出</span>真实 <code>.md</code> 文件；Claude Code 热加载即生效</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="loopnote">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 019-9 9.75 9.75 0 016.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      <span>阶段 04 → 05 → 06 构成<b>回路</b>：保存后列表刷新，可继续选下一个 agent 编辑；改动即时反映在文件上，Claude Code 侧无需重启。</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      写盘安全链
+    </h2>
+    <p class="sub">整个工具的信任基础 —— 用户改的是自己的真实配置文件，任何一步都不能出错。</p>
+
+    <div class="chain">
+      <ol class="timeline">
+        <li>
+          <h4>校验闸门 · 有 error 直接 400</h4>
+          <p>保存前跑 <code>validate_agent</code>，任一 error 存在就<b>拒绝写入</b>，返回错误清单。前端绕过直接调 API 也一样被拦。</p>
+        </li>
+        <li>
+          <h4>改名清理 · 避免同目录重名</h4>
+          <p><code>name</code> 改了但文件名没改时，<b>先备份旧文件 → 删旧 → 写新</b>。Claude Code 只会加载其中一个，重名等于其中一个永远不生效。</p>
+        </li>
+        <li>
+          <h4>备份 · 随时可回滚</h4>
+          <p>每次写盘前 <code>backup_file()</code> 复制到 <code>data/backups/&lt;时间戳&gt;/&lt;文件名&gt;.&lt;hash&gt;.bak</code>。<b>备份文件已在产生</b>，缺的是保留策略与恢复入口。</p>
+        </li>
+        <li>
+          <h4>原子替换 · 不留半截文件</h4>
+          <p>先写 <code>&lt;name&gt;.md.tmp</code> 再 <code>replace()</code> 覆盖。中途崩溃不会留下写坏一半的 agent 文件。</p>
+        </li>
+      </ol>
+
+      <div class="guard">
+        <h4>这条链防住了什么</h4>
+        <ul>
+          <li><b>静默数据丢失</b> —— 嵌套配置（mcpServers / hooks）原文透传，往返不丢</li>
+          <li><b>写坏配置</b> —— 原子替换，中断不留残文件</li>
+          <li><b>同名失效</b> —— 改名即清理旧文件</li>
+          <li><b>非法配置</b> —— name 含 Windows 非法字符直接拦在写盘前</li>
+          <li><b>覆盖他人成果</b> —— 每次写盘前留可回滚副本</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z"/></svg>
+      四条旁支流程
+    </h2>
+    <p class="sub">主链路之外的独立入口，各自有自己的写入规则。</p>
+
+    <div class="branches">
+      <div class="branch">
+        <h4>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.14.36.43.63.8.76H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          全局设置
+        </h4>
+        <p class="why">改 <code>~/.claude/settings.json</code> 的 env</p>
+        <ol>
+          <li>顶栏「全局设置」打开弹窗</li>
+          <li>只暴露 <b>9 个白名单 env 键</b>可编辑</li>
+          <li>2 个密钥键（<code>ANTHROPIC_AUTH_TOKEN</code> / <code>ANTHROPIC_API_KEY</code>）<b>脱敏只读</b></li>
+          <li>「（不设置）」= 删掉该键</li>
+          <li>保存 → 备份 → 原子替换</li>
+        </ol>
+      </div>
+
+      <div class="branch">
+        <h4>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+          批量导入
+        </h4>
+        <p class="why">一次写入多个 agent</p>
+        <ol>
+          <li><code>POST /api/agents/import</code> 收一批 agent</li>
+          <li><b>逐条过校验</b>（修复后新增）</li>
+          <li>合法 → 备份 + 写入</li>
+          <li>非法 → <b>跳过并回报</b> <code>skipped:[{name,errors}]</code></li>
+          <li>返回值含 written / skipped / 最新列表</li>
+        </ol>
+      </div>
+
+      <div class="branch">
+        <h4>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/><path d="M12 15V3M9 6l3-3 3 3" opacity=".45"/></svg>
+          导出作用域
+        </h4>
+        <p class="why">把某个作用域的 agent 全部取出</p>
+        <ol>
+          <li><code>GET /api/export?scopeId=</code></li>
+          <li>返回 <code>{scope, agents[]}</code></li>
+          <li>含完整 frontmatter 与 body</li>
+          <li>可直接作为导入源</li>
+          <li><b>界面目前无入口</b> —— 后端已就绪</li>
+        </ol>
+      </div>
+
+      <div class="branch">
+        <h4>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+          删除与改名
+        </h4>
+        <p class="why">破坏性操作</p>
+        <ol>
+          <li>删除：二次确认 → 备份 → 删除</li>
+          <li>改名：检测 <code>_file ≠ name.md</code></li>
+          <li>备份旧文件 → 删旧 → 写新</li>
+          <li>改名会让旧文件从列表消失</li>
+          <li>全程可从备份回滚</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12h6"/></svg>
+      四条不变式
+    </h2>
+    <p class="sub">任何改动都不能破坏的底线 —— 也是这个工具区别于「直接手改 md」的根本。</p>
+
+    <div class="invariants">
+      <div class="inv">
+        <div class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div><h4>不维护影子数据库</h4><p>直接读写 <code>~/.claude/agents/*.md</code> 与 settings。页面所见即 Claude Code 所读 —— 没有同步问题，也不需要「导出回真实文件」这一步。</p></div>
+      </div>
+      <div class="inv">
+        <div class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div><h4>未通过校验绝不写盘</h4><p>后端校验是权威闸门，前端只是即时反馈。绕过界面直接调 API 也写不进非法配置。</p></div>
+      </div>
+      <div class="inv">
+        <div class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div><h4>每次写盘前必先备份</h4><p>写盘不是「覆盖」，是「留副本后覆盖」。改坏了能回来 —— 只是目前还没有界面上的恢复入口。</p></div>
+      </div>
+      <div class="inv">
+        <div class="mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <div><h4>密钥原始值不进操作面</h4><p>settings 只暴露可安全编辑的 env 键，token 键脱敏只读。密钥不进入可写字段。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      异常路径
+    </h2>
+    <p class="sub">出错时的既定行为 —— 全部是「拦住」或「如实回报」，没有静默失败。</p>
+
+    <table>
+      <thead><tr><th style="width:24%">情况</th><th style="width:16%">级别</th><th>行为</th></tr></thead>
+      <tbody>
+        <tr><td><b>agent 定义非法</b>（缺 description / permissionMode 非法）</td><td><span class="tag err">error</span></td><td>HTTP 400，返回错误清单，<b>不写盘</b></td></tr>
+        <tr><td><b>name 含 Windows 非法字符</b></td><td><span class="tag err">error</span></td><td>校验阶段拦下 —— 避免写盘时文件名非法直接抛异常</td></tr>
+        <tr><td><b>同目录重名</b></td><td><span class="tag err">error</span></td><td>Claude Code 只会加载其中一个，直接拒绝</td></tr>
+        <tr><td><b>全局已有同名 agent</b></td><td><span class="tag warn">warning</span></td><td>项目级优先、全局那份被遮蔽 —— 合法配置但必须提示</td></tr>
+        <tr><td><b>model id 不在本机任何配置里</b></td><td><span class="tag warn">warning</span></td><td>提示确认拼写（模型目录来自真实 settings，不是硬编码清单）</td></tr>
+        <tr><td><b>body 为空 / description 过长</b></td><td><span class="tag warn">warning</span></td><td>提示系统提示词为空、description 估算 token 超 500</td></tr>
+        <tr><td><b>导入批次含非法项</b></td><td><span class="tag ok">跳过</span></td><td>合法项写入，非法项进 <code>skipped</code> 回报，不污染目录</td></tr>
+        <tr><td><b>文件含 mcpServers / hooks</b></td><td><span class="tag ok">透传</span></td><td>嵌套块原文保留、写盘原样写回，往返不丢配置</td></tr>
+        <tr><td><b>前端未构建</b></td><td><span class="tag ok">提示</span></td><td><code>/</code> 返回「前端还没构建，先执行 npm run build」，API 仍可用</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <div>
+      用途：Agent Studio 主体业务流程可视化 ｜ 覆盖：主链路 · 安全链 · 旁支 · 不变式 · 异常<br>
+      对应文档：<code>30-agent/01-AgentStudio功能产品文档.md</code> §[页面与核心流程] ｜ 数据来源：实读 <code>backend/main.py</code> 与 <code>mockup/index.html</code>
+    </div>
+    <div style="text-align:right">
+      2026-11-26<br>
+      单文件 · 零外部依赖 · 离线可看
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

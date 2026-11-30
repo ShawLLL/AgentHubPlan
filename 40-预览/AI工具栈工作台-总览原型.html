@@ -1,0 +1,1776 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 工具栈工作台 · 完整交互原型</title>
+<style>
+  :root {
+    --canvas: #FAF8F3;
+    --sidebar: #FFFFFF;
+    --card: #FFFFFF;
+    --ink: #181E1B;
+    --muted: #66706A;
+    --border: #1E2421;
+    --soft-border: #E2DFD7;
+    --green: #8CE99A;
+    --yellow: #FFE066;
+    --blue: #A5D8FF;
+    --pink: #FCC2D7;
+    --orange: #FFC078;
+    --sidebar-ink: #181E1B;
+    --sidebar-muted: #66706A;
+    --nav-active-bg: #8CE99A;
+    --nav-active-ink: #111814;
+    --radius: 14px;
+    --shadow: 0 2px 0 rgba(24, 30, 27, 0.08);
+  }
+
+  body.theme-amber {
+    --sidebar: #FFD43B;
+    --sidebar-ink: #181E1B;
+    --sidebar-muted: #5C4B0B;
+    --nav-active-bg: #181E1B;
+    --nav-active-ink: #FFFFFF;
+  }
+  body.theme-dark {
+    --sidebar: #161A18;
+    --sidebar-ink: #F4F5F4;
+    --sidebar-muted: #939E97;
+    --nav-active-bg: #8CE99A;
+    --nav-active-ink: #111814;
+  }
+  body.theme-mint {
+    --canvas: #F2F9F4;
+    --sidebar: #FFFFFF;
+    --nav-active-bg: #8CE99A;
+    --nav-active-ink: #111814;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .proto-banner {
+    background: #181E1B;
+    color: #D8E2DC;
+    font-size: 11px;
+    padding: 5px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .proto-banner strong { color: #8CE99A; font-weight: 700; }
+  .proto-banner span { opacity: .88; }
+  .proto-banner .tag {
+    margin-left: auto;
+    background: #2B332E;
+    padding: 2px 8px;
+    border-radius: 99px;
+    color: #FFE066;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* 侧栏 */
+  .sidebar {
+    background: var(--sidebar);
+    color: var(--sidebar-ink);
+    border-right: 1.5px solid var(--soft-border);
+    padding: 20px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .brand { padding: 0 6px; }
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: #8CE99A;
+    border: 1.5px solid #181E1B;
+    display: inline-block;
+  }
+  .brand-sub { font-size: 12px; color: var(--sidebar-muted); margin-top: 3px; }
+
+  .ctx-box {
+    background: rgba(128, 128, 128, 0.08);
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .ctx-label { font-size: 11px; color: var(--sidebar-muted); margin-bottom: 4px; display: block; }
+  .ctx-select { width: 100%; border: 0; background: transparent; font-weight: 700; font-size: 13px; outline: none; cursor: pointer; }
+  body.theme-dark .ctx-select option { background: #161A18; color: #F4F5F4; }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: var(--sidebar-ink);
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13.5px;
+    transition: background .14s;
+  }
+  .nav-btn:hover { background: rgba(128, 128, 128, 0.12); }
+  .nav-btn.active { background: var(--nav-active-bg); color: var(--nav-active-ink); font-weight: 750; }
+  .nav-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: rgba(128, 128, 128, 0.16);
+  }
+  .nav-btn.active .nav-badge { background: rgba(0, 0, 0, 0.12); }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid rgba(128, 128, 128, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sync-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: #181E1B;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+  }
+  .sync-btn:hover { transform: translateY(-1px); }
+  .theme-row { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 11px; color: var(--sidebar-muted); }
+  .swatches { display: flex; gap: 6px; }
+  .swatch { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #181E1B; padding: 0; }
+  .swatch.on { outline: 2px solid #181E1B; outline-offset: 2px; }
+  body.theme-dark .swatch.on { outline-color: #8CE99A; }
+
+  /* 主工作区 */
+  .main { padding: 20px 26px 32px; max-width: 1380px; width: 100%; }
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-wrap { flex: 1; min-width: 240px; max-width: 460px; }
+  .search-input { width: 100%; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--soft-border); background: #FFFFFF; outline: none; }
+  .search-input:focus { border-color: var(--border); }
+  .top-meta { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #FFFFFF; border: 1px solid var(--soft-border); }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #2B8A3E; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* 通用按钮 */
+  .btn-primary { background: #181E1B; color: #FFFFFF; border: 0; border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
+  .btn-primary:hover { opacity: .88; }
+  .btn-yellow { background: var(--yellow); color: #181E1B; border: 1.5px solid var(--border); border-radius: 9px; padding: 6px 12px; font-size: 12.5px; font-weight: 750; box-shadow: var(--shadow); }
+  .btn-yellow:hover { transform: translateY(-1px); }
+  .btn-ghost { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--soft-border); border-radius: 9px; padding: 6px 11px; font-size: 12.5px; font-weight: 650; }
+  .btn-ghost:hover { border-color: var(--border); }
+  .btn-danger { color: #C92A2A; border-color: #FFC9C9; }
+
+  /* 总览 KPI */
+  .bento-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .kpi-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform .12s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 120px;
+  }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card.green { background: var(--green); }
+  .kpi-card.yellow { background: var(--yellow); }
+  .kpi-card.blue { background: var(--blue); }
+  .kpi-card.pink { background: var(--pink); }
+  .kpi-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .78; display: flex; justify-content: space-between; }
+  .kpi-num { font-size: 34px; font-weight: 850; line-height: 1.1; margin: 8px 0 6px; letter-spacing: -0.02em; }
+  .kpi-num small { font-size: 14px; font-weight: 700; margin-left: 4px; }
+  .kpi-foot { font-size: 12px; opacity: .88; font-weight: 500; }
+
+  .bento-mid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 14px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .card-title { font-size: 16px; font-weight: 800; margin: 0; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .matrix-table th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 700; padding: 0 8px 10px; border-bottom: 1px solid var(--soft-border); }
+  .matrix-table td { padding: 11px 8px; border-bottom: 1px solid #F0EEE8; vertical-align: middle; }
+  .matrix-table tr:last-child td { border-bottom: 0; }
+  .matrix-table tr:hover td { background: #FAF8F3; }
+  .proj-name { font-weight: 750; }
+  .proj-path { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+  .chip-num { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; border: 1px solid rgba(24, 30, 27, 0.15); }
+  .chip-num.g { background: #D3F9D8; }
+  .chip-num.y { background: #FFF3BF; }
+  .chip-num.b { background: #D0EBFF; }
+  .link-btn { border: 1px solid var(--soft-border); background: #FFFFFF; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 650; }
+  .link-btn:hover { border-color: var(--border); background: #FAF8F3; }
+
+  .action-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .quick-act { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--soft-border); background: #FAF8F3; font-weight: 650; font-size: 13px; text-align: left; }
+  .quick-act:hover { border-color: var(--border); background: #FFF9DB; }
+  .feed-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F0EEE8; font-size: 12.5px; }
+  .feed-item:last-child { border-bottom: 0; }
+  .feed-tag { font-size: 10.5px; font-weight: 750; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; margin-top: 1px; }
+  .feed-tag.agent { background: var(--blue); }
+  .feed-tag.skill { background: var(--yellow); }
+  .feed-tag.mem { background: var(--green); }
+
+  .bento-bot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .mini-card { background: #FFFFFF; border: 1.5px solid var(--soft-border); border-radius: var(--radius); padding: 14px 16px; }
+  .mini-card h4 { margin: 0 0 6px; font-size: 13.5px; display: flex; justify-content: space-between; }
+  .mini-card p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  /* ====== 通用极简两栏工作区（Memory / Skill / Agent 共用） ====== */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 6px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--soft-border);
+    background: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  .filter-pill.on {
+    background: #181E1B;
+    color: #FFFFFF;
+    border-color: #181E1B;
+  }
+  .filter-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .split-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .list-panel {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .panel-top {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--soft-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .list-scroll { max-height: 620px; overflow-y: auto; }
+  .list-item {
+    padding: 13px 16px;
+    border-bottom: 1px solid #F0EEE8;
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .list-item:hover { background: #FAF8F3; }
+  .list-item.active {
+    background: #EBFBEE;
+    border-left: 4px solid #2B8A3E;
+    padding-left: 12px;
+  }
+  .list-item.active-yellow {
+    background: #FFF9DB;
+    border-left: 4px solid #E67700;
+    padding-left: 12px;
+  }
+  .list-item.active-blue {
+    background: #E7F5FF;
+    border-left: 4px solid #1971C2;
+    padding-left: 12px;
+  }
+  .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 750; margin-bottom: 3px; }
+  .item-desc { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item-tags { margin-top: 7px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .mini-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; background: #F1F3F2; font-weight: 600; }
+  .mini-pill.g { background: #D3F9D8; color: #1B5E20; }
+  .mini-pill.y { background: #FFF3BF; color: #7C4A03; }
+  .mini-pill.b { background: #D0EBFF; color: #0B4F8A; }
+  .mini-pill.p { background: #FCC2D7; color: #7A1C3E; }
+
+  .editor-panel {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+  }
+  .editor-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--soft-border);
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .file-path {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #FAF8F3;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 4px;
+    word-break: break-all;
+  }
+  .flat-sec { margin-bottom: 18px; }
+  .flat-sec-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1.5px solid var(--soft-border); background: #FFFFFF; outline: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--border); }
+  .field textarea { min-height: 150px; resize: vertical; font-family: Consolas, "Microsoft YaHei", monospace; font-size: 13px; line-height: 1.55; }
+
+  /* 提示条（Skill 更新/提取提示） */
+  .notice-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    margin-bottom: 16px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .notice-bar.yellow { background: #FFF3BF; }
+  .notice-bar.blue { background: #E7F5FF; }
+
+  .seg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg-pill { padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--soft-border); background: #FFFFFF; font-size: 12.5px; font-weight: 650; }
+  .seg-pill.on { background: var(--blue); border-color: var(--border); }
+
+  .tool-checks { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tool-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--soft-border); background: #FAF8F3; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; }
+  .tool-chip.on { background: #D3F9D8; border-color: #2B8A3E; }
+  .tool-chip.on-yellow { background: #FFF3BF; border-color: #E67700; }
+
+  .md-preview { background: #181E1B; color: #E6FCF5; padding: 14px 16px; border-radius: 10px; font-family: Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; line-height: 1.55; display: none; }
+  .md-preview.show { display: block; }
+
+  .mem-read-box {
+    background: #FAF8F3;
+    border: 1px solid var(--soft-border);
+    border-radius: 10px;
+    padding: 16px;
+    white-space: pre-wrap;
+    line-height: 1.65;
+    font-size: 13.5px;
+    min-height: 180px;
+  }
+
+  /* 轻量弹窗（沉淀整理 / 索引状态） */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 30, 27, 0.45);
+    display: none;
+    place-items: center;
+    z-index: 30;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal-card {
+    width: min(560px, 100%);
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .curate-item {
+    border: 1.5px solid var(--soft-border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #FAF8F3;
+    margin-bottom: 12px;
+  }
+
+  .toast { position: fixed; bottom: 20px; right: 24px; background: #181E1B; color: #FFFFFF; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: .18s; pointer-events: none; z-index: 40; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1020px) {
+    .bento-kpi { grid-template-columns: repeat(2, 1fr); }
+    .bento-mid, .bento-bot, .split-layout, .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { border-right: 0; border-bottom: 1.5px solid var(--soft-border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-banner">
+  <strong>原型声明</strong>
+  <span>用途：AI 工具栈工作台完整交互原型（总览 + 记忆系统 + Skill 资产 + Agent 配置）</span>
+  <span>· 统一架构：1 条筛选条 + 左清单 + 右平铺直改，零多级菜单套娃</span>
+  <span class="tag">40-预览/AI工具栈工作台-总览原型.html</span>
+</div>
+
+<div class="app">
+  <!-- 左侧边栏 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title"><span class="brand-dot"></span>AgentHub</div>
+      <div class="brand-sub">Claude Code 资产工作台</div>
+    </div>
+
+    <div class="ctx-box">
+      <label class="ctx-label">当前项目上下文</label>
+      <select id="globalProject" class="ctx-select">
+        <option value="all">全部项目（全局视图）</option>
+        <option value="memory">Memory Project</option>
+        <option value="studio">Agent Studio</option>
+        <option value="ruyiadmin">RuyiAdmin</option>
+      </select>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="overview"><span>总览 Overview</span></button>
+      <button class="nav-btn" data-tab="memory"><span>记忆系统 Memory</span><span class="nav-badge" id="badgeMem">0</span></button>
+      <button class="nav-btn" data-tab="skills"><span>Skill 资产</span><span class="nav-badge" id="badgeSkill">0</span></button>
+      <button class="nav-btn" data-tab="agents"><span>Agent 配置</span><span class="nav-badge" id="badgeAgent">0</span></button>
+      <button class="nav-btn" data-tab="models"><span>模型字典</span><span class="nav-badge" id="badgeModels">0</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="sync-btn" id="syncBtn">⟳ 扫描本地配置</button>
+      <div class="theme-row">
+        <span>配色</span>
+        <div class="swatches">
+          <button class="swatch on" style="background:#FAF8F3" data-theme="" title="暖白默认"></button>
+          <button class="swatch" style="background:#FFD43B" data-theme="theme-amber" title="明黄侧栏"></button>
+          <button class="swatch" style="background:#161A18" data-theme="theme-dark" title="深炭侧栏"></button>
+          <button class="swatch" style="background:#D3F9D8" data-theme="theme-mint" title="浅薄荷底"></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右侧主工作区 -->
+  <main class="main">
+    <div class="topbar">
+      <div class="search-wrap">
+        <input id="globalSearch" class="search-input" placeholder="全局搜索记忆、Skill 名称、Agent 或项目路径…">
+      </div>
+      <div class="top-meta">
+        <span class="pill"><span class="dot-live"></span>本地源：~/.claude &amp; E:\claudeMemory</span>
+        <span class="pill" id="ctxPill">视图：全部项目</span>
+      </div>
+    </div>
+
+    <!-- 1. 总览 Tab -->
+    <section id="tab-overview" class="view active">
+      <div class="bento-kpi">
+        <div class="kpi-card green" data-jump="memory">
+          <div class="kpi-eyebrow"><span>MEMORY 记忆系统</span><span>→</span></div>
+          <div class="kpi-num" id="kpiMem">0<small>条</small></div>
+          <div class="kpi-foot" id="kpiMemSub">按项目隔离 · 点击进入检索与编辑</div>
+        </div>
+        <div class="kpi-card yellow" data-jump="skills">
+          <div class="kpi-eyebrow"><span>SKILL 技能资产</span><span>→</span></div>
+          <div class="kpi-num" id="kpiSkill">0<small>个</small></div>
+          <div class="kpi-foot" id="kpiSkillSub">点击管理挂载、提取与更新</div>
+        </div>
+        <div class="kpi-card blue" data-jump="agents">
+          <div class="kpi-eyebrow"><span>SUB AGENTS 配置</span><span>→</span></div>
+          <div class="kpi-num" id="kpiAgent">0<small>个</small></div>
+          <div class="kpi-foot">直改 .claude/agents/*.md</div>
+        </div>
+        <div class="kpi-card pink" id="healthCard">
+          <div class="kpi-eyebrow"><span>待处理提醒</span><span>!</span></div>
+          <div class="kpi-num" id="kpiTodo">0<small>项</small></div>
+          <div class="kpi-foot" id="kpiTodoSub">待沉淀记忆 / 待提取 Skill / 待升级</div>
+        </div>
+      </div>
+
+      <div class="bento-mid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">多项目资产分布</h3>
+              <div class="card-sub">数字与各 Tab 实时联动；点击「切换并管理」聚焦单个项目</div>
+            </div>
+            <button class="link-btn" id="resetCtxBtn">查看全部</button>
+          </div>
+          <table class="matrix-table">
+            <thead>
+              <tr><th>项目 / 作用域</th><th>Memory</th><th>Skill</th><th>Agent</th><th>操作</th></tr>
+            </thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">常用管理入口</h3>
+              <div class="card-sub">直达高频操作，不走多级菜单</div>
+            </div>
+          </div>
+          <div class="action-list">
+            <button class="quick-act" id="quickCurateBtn"><span>✨ 沉淀整理待审阅记忆</span><span id="quickCurateCount">→</span></button>
+            <button class="quick-act" data-jump="skills"><span>↑ 提取本地 Skill 或处理更新</span><span>→</span></button>
+            <button class="quick-act" id="quickNewAgent"><span>＋ 新建 Claude Code Sub Agent</span><span>→</span></button>
+          </div>
+          <div class="flat-sec-title">最近配置与资产变更</div>
+          <div id="feedList">
+            <div class="feed-item"><span class="feed-tag agent">Agent</span><div><strong>code-review.md</strong> 权限模式设为 <code>plan</code></div></div>
+            <div class="feed-item"><span class="feed-tag skill">Skill</span><div><strong>writing-shape</strong> 已挂载到 Memory Project</div></div>
+            <div class="feed-item"><span class="feed-tag mem">Memory</span><div><strong>ruyiadmin</strong> 新增 2 条接口鉴权记忆</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-bot">
+        <div class="mini-card">
+          <h4><span>Memory 边界</span><span style="color:#2B8A3E">已定稿</span></h4>
+          <p>看与改合为同一页，沉淀整理收进弹窗，索引状态缩为顶部胶囊。</p>
+        </div>
+        <div class="mini-card">
+          <h4><span>Skill 资产库</span><span style="color:#B45309">9→1 精简</span></h4>
+          <p>砍掉独立历史/AI/审核页，一页完成挂载勾选、本地提取与版本确认。</p>
+        </div>
+        <div class="mini-card">
+          <h4><span>Agent 配置</span><span style="color:#1971C2">极简直改</span></h4>
+          <p>只保留 Claude Code 原生字段与提示词，支持一键预览 .md 源码。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 记忆系统 Tab（7→1 极简两栏） -->
+    <section id="tab-memory" class="view">
+      <div class="filter-bar">
+        <div class="filter-pills" id="memFilterPills">
+          <button class="filter-pill on" data-mf="all">全部</button>
+          <button class="filter-pill" data-mf="auto">自动记录</button>
+          <button class="filter-pill" data-mf="manual">手动写入</button>
+          <button class="filter-pill" data-mf="archived">已归档</button>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-ghost" id="indexStatusBtn"><span class="dot-live" style="display:inline-block;margin-right:5px"></span>索引正常 · 查看</button>
+          <button class="btn-yellow" id="openCurateBtn">✨ 沉淀整理 (<span id="curateCountBadge">2</span>)</button>
+          <button class="btn-primary" id="newMemBtn">＋ 手动记一条</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="list-panel">
+          <div class="panel-top">
+            <strong style="font-size:14px">记忆条目 (<span id="memListCount">0</span>)</strong>
+            <span style="font-size:11.5px;color:var(--muted)">点击原地读写</span>
+          </div>
+          <div class="list-scroll" id="memList"></div>
+        </div>
+
+        <div class="editor-panel" id="memDetailPanel">
+          <div class="editor-head">
+            <div>
+              <h2 id="mTitleDisplay" style="margin:0;font-size:19px">选择一条记忆</h2>
+              <span class="file-path" id="mPathDisplay">E:\claudeMemory\...</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-ghost" id="mEditToggleBtn">编辑正文</button>
+              <button class="btn-ghost" id="mArchiveBtn">归档</button>
+              <button class="btn-ghost btn-danger" id="mDeleteBtn">删除</button>
+            </div>
+          </div>
+
+          <div class="item-tags" style="margin:0 0 14px" id="mMetaPills"></div>
+
+          <!-- 阅读态 -->
+          <div id="mReadArea" class="mem-read-box"></div>
+
+          <!-- 原地编辑态（默认隐藏，点编辑切换） -->
+          <div id="mEditArea" style="display:none">
+            <div class="grid-2" style="margin-bottom:10px">
+              <div class="field"><label>记忆标题</label><input id="mTitleInput"></div>
+              <div class="field">
+                <label>所属项目 &amp; 类型</label>
+                <div style="display:flex;gap:8px">
+                  <select id="mProjInput">
+                    <option value="memory">Memory Project</option>
+                    <option value="studio">Agent Studio</option>
+                    <option value="ruyiadmin">RuyiAdmin</option>
+                  </select>
+                  <select id="mKindInput">
+                    <option value="架构决策">架构决策</option>
+                    <option value="规范约束">规范约束</option>
+                    <option value="踩坑记录">踩坑记录</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>正文内容（Markdown）</label>
+              <textarea id="mBodyInput" style="min-height:200px"></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button class="btn-ghost" id="mCancelEditBtn">取消</button>
+              <button class="btn-primary" id="mSaveBtn">保存记忆</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Skill 资产 Tab（9→1 极简两栏） -->
+    <section id="tab-skills" class="view">
+      <div class="filter-bar">
+        <div class="filter-pills" id="skillFilterPills">
+          <button class="filter-pill on" data-sf="all">全部 Skill</button>
+          <button class="filter-pill" data-sf="mounted">已挂载当前视图</button>
+          <button class="filter-pill" data-sf="local">本地待提取</button>
+          <button class="filter-pill" data-sf="update">有上游更新</button>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-ghost" id="scanSkillBtn">⟳ 扫描本地 Skill</button>
+          <button class="btn-primary" id="newSkillBtn">＋ 新建 Skill</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="list-panel">
+          <div class="panel-top">
+            <strong style="font-size:14px">Skill 资产 (<span id="skillListCount">0</span>)</strong>
+            <span style="font-size:11.5px;color:var(--muted)">中央库 + 本地</span>
+          </div>
+          <div class="list-scroll" id="skillList"></div>
+        </div>
+
+        <div class="editor-panel">
+          <div class="editor-head">
+            <div>
+              <h2 id="sTitleDisplay" style="margin:0;font-size:19px">选择一个 Skill</h2>
+              <span class="file-path" id="sPathDisplay">~/.claude/skills/...</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-ghost" id="sToggleMdBtn">预览 SKILL.md</button>
+              <button class="btn-primary" id="sSaveBtn">保存更改</button>
+            </div>
+          </div>
+
+          <!-- 动态提示条：本地待提取 / 上游更新 -->
+          <div id="sNoticeBar" style="display:none"></div>
+
+          <div id="sFormArea">
+            <div class="flat-sec">
+              <div class="flat-sec-title">1. 基本描述与嵌套资源</div>
+              <div class="grid-2">
+                <div class="field"><label>Skill 名称</label><input id="sNameInput"></div>
+                <div class="field"><label>来源类型</label><input id="sOriginInput" readonly style="background:#FAF8F3"></div>
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label>能力简介（description）</label>
+                <input id="sDescInput">
+              </div>
+              <div id="sNestedRow" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+            </div>
+
+            <div class="flat-sec">
+              <div class="flat-sec-title">2. 挂载到项目（点击即生效）</div>
+              <div class="tool-checks" id="sMountChips"></div>
+            </div>
+
+            <div class="flat-sec" style="margin-bottom:0">
+              <div class="flat-sec-title">3. SKILL.md 正文指令</div>
+              <div class="field" style="margin-bottom:0">
+                <textarea id="sBodyInput" style="min-height:170px"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <pre id="sMdPreview" class="md-preview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Agent 配置 Tab（极简两栏平铺） -->
+    <section id="tab-agents" class="view">
+      <div class="split-layout">
+        <div class="list-panel">
+          <div class="panel-top">
+            <strong style="font-size:14px">Sub Agents (<span id="agentCount">0</span>)</strong>
+            <button class="btn-primary" id="newAgentBtn">＋ 新建</button>
+          </div>
+          <div class="list-scroll" id="agentList"></div>
+        </div>
+
+        <div class="editor-panel">
+          <div class="editor-head">
+            <div>
+              <h2 id="edTitle" style="margin:0;font-size:19px">选择一个 Agent</h2>
+              <span class="file-path" id="edFile">.claude/agents/example.md</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-ghost" id="toggleMdBtn">预览 .md 源码</button>
+              <button class="btn-ghost btn-danger" id="delAgentBtn">删除</button>
+              <button class="btn-primary" id="saveAgentBtn">保存配置</button>
+            </div>
+          </div>
+
+          <div id="formArea">
+            <div class="flat-sec">
+              <div class="flat-sec-title">1. 基本信息</div>
+              <div class="grid-2">
+                <div class="field"><label>Agent 标识（name）</label><input id="fName"></div>
+                <div class="field">
+                  <label>所属作用域</label>
+                  <select id="fScope">
+                    <option value="global">全局（~/.claude/agents/）</option>
+                    <option value="memory">Memory Project</option>
+                    <option value="studio">Agent Studio</option>
+                    <option value="ruyiadmin">RuyiAdmin</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-top:10px">
+                <label>触发描述（description — 决定 Claude 何时自动派发给它）</label>
+                <input id="fDesc">
+              </div>
+            </div>
+
+            <div class="flat-sec">
+              <div class="flat-sec-title" style="display:flex;align-items:center;justify-content:space-between">
+                <span>2. 模型配置（原生 Anthropic 或第三方 API）</span>
+                <button class="btn-ghost" id="goModelDictBtn" style="font-size:11px;padding:4px 9px">⚙ 管理模型字典</button>
+              </div>
+
+              <!-- 模型来源：三选一 -->
+              <div class="field" style="margin-bottom:10px">
+                <label>模型来源</label>
+                <div class="seg-pills" id="modelSourcePills">
+                  <button type="button" class="seg-pill on" data-src="native">继承主会话（原生）</button>
+                  <button type="button" class="seg-pill" data-src="native-pick">指定原生模型</button>
+                  <button type="button" class="seg-pill" data-src="third">第三方 API 配置档</button>
+                </div>
+              </div>
+
+              <!-- 仅当「指定原生模型」时显示 -->
+              <div id="nativePickRow" style="display:none" class="grid-2" style="margin-bottom:10px">
+                <div class="field" style="margin-bottom:0">
+                  <label>原生模型别名（model）</label>
+                  <div class="seg-pills" id="modelPills">
+                    <button type="button" class="seg-pill" data-val="claude-sonnet-4-5">Sonnet 4.5</button>
+                    <button type="button" class="seg-pill" data-val="claude-opus-4-5">Opus 4.5</button>
+                    <button type="button" class="seg-pill" data-val="claude-haiku-4-5">Haiku 4.5</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 仅当「第三方配置档」时显示 -->
+              <div id="thirdPartyRow" style="display:none">
+                <div class="grid-2" style="margin-bottom:10px">
+                  <div class="field" style="margin-bottom:0">
+                    <label>选择字典配置档</label>
+                    <select id="fModelProfile">
+                      <option value="">—— 请选择 ——</option>
+                    </select>
+                  </div>
+                  <div id="profilePreview" style="background:#FAF8F3;border:1px solid var(--soft-border);border-radius:9px;padding:8px 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px">
+                    <span>选择配置档后显示摘要</span>
+                  </div>
+                </div>
+                <div class="notice-bar blue" style="margin-bottom:0;font-size:12px">
+                  💡 子 Agent 独立调用第三方 API 是否生效取决于 Claude Code 本身的运行时支持，本配置档记录设计意图，实际效果仍待技术验证。
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top:12px">
+                <div class="field">
+                  <label>权限模式（permissionMode）</label>
+                  <select id="fPerm">
+                    <option value="default">default（危险操作询问）</option>
+                    <option value="plan">plan（仅只读规划）</option>
+                    <option value="acceptEdits">acceptEdits（自动允许改文件）</option>
+                    <option value="bypassPermissions">bypassPermissions（慎用）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>允许使用的工具（tools）</label>
+                  <div class="tool-checks" id="toolChips"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flat-sec" style="margin-bottom:0">
+              <div class="flat-sec-title">3. 系统提示词（Markdown 正文）</div>
+              <div class="field" style="margin-bottom:0">
+                <textarea id="fPrompt"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <pre id="mdPreview" class="md-preview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 模型字典 Tab（URL+Key 状态管理） -->
+    <section id="tab-models" class="view">
+      <div class="filter-bar">
+        <div class="filter-pills" id="modelFilterPills">
+          <button class="filter-pill on" data-mdf="all">全部</button>
+          <button class="filter-pill" data-mdf="anthropic">Anthropic 原生</button>
+          <button class="filter-pill" data-mdf="third">第三方 API</button>
+          <button class="filter-pill" data-mdf="used">当前被引用</button>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-ghost" id="importFromSettingsBtn">↓ 从 settings.json 导入</button>
+          <button class="btn-primary" id="newModelProfileBtn">＋ 新建配置档</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <!-- 左：配置档清单 -->
+        <div class="list-panel">
+          <div class="panel-top">
+            <strong style="font-size:14px">模型配置档 (<span id="modelProfileCount">0</span>)</strong>
+            <span style="font-size:11.5px;color:var(--muted)">按名称管理</span>
+          </div>
+          <div class="list-scroll" id="modelProfileList"></div>
+        </div>
+
+        <!-- 右：配置档详情/编辑 -->
+        <div class="editor-panel">
+          <div class="editor-head">
+            <div>
+              <h2 id="mpTitle" style="margin:0;font-size:19px">选择一个配置档</h2>
+              <span class="file-path" id="mpOriginBadge">来源：手动录入</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-ghost btn-danger" id="delModelProfileBtn">删除配置档</button>
+              <button class="btn-primary" id="saveModelProfileBtn">保存配置档</button>
+            </div>
+          </div>
+
+          <!-- 被 Agent 引用提示 -->
+          <div id="mpUsedBar" style="display:none" class="notice-bar blue" style="margin-bottom:16px"></div>
+
+          <div class="flat-sec">
+            <div class="flat-sec-title">1. 基本信息</div>
+            <div class="grid-2">
+              <div class="field">
+                <label>配置档名称（用于 Agent 中选择）</label>
+                <input id="mpName" placeholder="如：火山方舟-DeepSeek-V3">
+              </div>
+              <div class="field">
+                <label>类型</label>
+                <div class="seg-pills" id="mpTypePills">
+                  <button type="button" class="seg-pill" data-mptype="anthropic">Anthropic 原生</button>
+                  <button type="button" class="seg-pill on" data-mptype="third">第三方 API</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flat-sec">
+            <div class="flat-sec-title">2. 接入参数</div>
+            <div class="grid-2">
+              <div class="field">
+                <label>模型标识（ANTHROPIC_MODEL / model id）</label>
+                <input id="mpModelId" placeholder="如：deepseek-v3-250324 / gemini-2.5-pro">
+              </div>
+              <div class="field">
+                <label>Base URL（ANTHROPIC_BASE_URL）</label>
+                <input id="mpBaseUrl" placeholder="如：https://ark.cn-beijing.volces.com/api/v3">
+              </div>
+            </div>
+            <div id="mpAnthropicNote" style="display:none" class="notice-bar blue" style="margin:8px 0 0">
+              Anthropic 原生配置使用 api.anthropic.com，无需填写 Base URL。
+            </div>
+          </div>
+
+          <div class="flat-sec">
+            <div class="flat-sec-title">3. 凭据管理</div>
+            <div class="notice-bar yellow" style="margin-bottom:12px;font-size:12px">
+              🔒 Key 仅记录存在状态，不回显明文。新增或替换时通过密码框录入；保存后无法查看或复制。
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>API Key 状态</label>
+                <div id="mpKeyStatus" style="display:flex;align-items:center;gap:10px;padding:8px 0">
+                  <span class="mini-pill g" id="mpKeyBadge">Key 已保存</span>
+                  <button class="btn-ghost" id="mpReplaceKeyBtn" style="font-size:12px;padding:4px 9px">替换 Key</button>
+                </div>
+              </div>
+              <div class="field" id="mpKeyInputRow" style="display:none">
+                <label>新 API Key（录入后立即加密存储）</label>
+                <input type="password" id="mpKeyInput" placeholder="粘贴 Key，保存后不可查看" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div class="flat-sec" style="margin-bottom:0">
+            <div class="flat-sec-title">4. 被引用 Agent 一览</div>
+            <div id="mpUsedAgents" style="font-size:13px;color:var(--muted)">加载中…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 轻量弹窗：沉淀整理 / 索引状态 -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="margin:0;font-size:17px">沉淀整理</h3>
+      <button class="btn-ghost" id="closeModalBtn">关闭</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const PROJECTS = [
+  { id: 'global', name: '全局通用', path: '~/.claude' },
+  { id: 'memory', name: 'Memory Project', path: 'E:\\claudeProjects\\my-project\\Memory Project' },
+  { id: 'studio', name: 'Agent Studio', path: 'E:\\claudeProjects\\agent-studio' },
+  { id: 'ruyiadmin', name: 'RuyiAdmin', path: 'E:\\claudeProjects\\ruyiadmin' }
+];
+const ALL_TOOLS = ['Read', 'Grep', 'Glob', 'Edit', 'Write', 'Bash', 'WebFetch'];
+
+/* ====== 记忆数据 ====== */
+let memories = [
+  { id: 101, project: 'memory', title: '存储层绝不自动删改原生 auto-memory', src: 'manual', kind: '规范约束', archived: false, time: '今天 10:15',
+    body: 'Claude Code 原生 claude-auto-memory/ 目录仅作只读或按约定同步，派生索引统一落在 .state/state.db，避免破坏原生机制。' },
+  { id: 102, project: 'memory', title: 'R-01~R-10 编号不复用不回收', src: 'manual', kind: '架构决策', archived: false, time: '昨天 18:40',
+    body: '总纲 §3 为需求与决策唯一登记处，已废弃条目保留编号并标注废弃原因。' },
+  { id: 103, project: 'studio', title: 'Agent Studio 不维护影子数据库', src: 'auto', kind: '架构决策', archived: false, time: '昨天 14:20',
+    body: '直接读写 ~/.claude/agents/*.md 与 <project>/.claude/agents/*.md，写盘前原子备份到 data/backups/<时间戳>/。' },
+  { id: 104, project: 'ruyiadmin', title: '鉴权拦截器统一走 JwtTokenFilter', src: 'auto', kind: '踩坑记录', archived: false, time: '3天前',
+    body: '新增接口若需放行白名单，必须在 SecurityConfig 中显式登记，不要在 Controller 里绕过。' },
+  { id: 105, project: 'ruyiadmin', title: '旧版导出接口已下线（归档示例）', src: 'auto', kind: '踩坑记录', archived: true, time: '2周前',
+    body: 'v1 同步导出接口因超时已废弃，统一使用异步任务导出。' }
+];
+
+let curateQueue = [
+  { id: 901, project: 'memory', title: 'Chroma 向量库按 collection 隔离项目', kind: '架构决策',
+    body: '会话中确认：不同项目的 embedding 严格隔离在不同 collection，检索时不跨项目混查。' },
+  { id: 902, project: 'studio', title: '前端原型页严禁引入外部 CDN', kind: '规范约束',
+    body: '所有 40-预览/*.html 必须内联 CSS 与原生 JS，保证离线双击即可打开评审。' }
+];
+
+/* ====== Skill 数据 ====== */
+let skills = [
+  { id: 201, name: 'writing-shape', status: 'central', origin: '中央资产库', desc: '结构化写作定型与段落节奏控制',
+    mounts: ['global', 'memory'], nestedAgents: ['agents/openai.yaml'],
+    body: '# writing-shape\n用于技术文档与产品方案的骨架定型，先输出三级标题提纲再展开正文。' },
+  { id: 202, name: 'git-guardrails', status: 'update', origin: '中央资产库（上游有新版 v1.2）', desc: '防止误操作强推 main 与清理未提交改动',
+    mounts: ['global', 'memory', 'studio', 'ruyiadmin'], nestedAgents: [],
+    body: '# git-guardrails\n执行 git push -f 或 reset --hard 前强制二次确认并生成状态快照。' },
+  { id: 203, name: 'prototype', status: 'local', origin: '本地独有（Memory Project）', desc: '快速生成零依赖单文件 HTML 交互原型',
+    mounts: ['memory'], nestedAgents: ['agents/openai.yaml'],
+    body: '# prototype\n输出单文件 HTML，配色柔和明快，优先两栏平铺，禁止多余嵌套。' },
+  { id: 204, name: 'ruyi-crud-gen', status: 'local', origin: '本地独有（RuyiAdmin）', desc: '按项目约定生成后台列表与权限注解',
+    mounts: ['ruyiadmin'], nestedAgents: [],
+    body: '# ruyi-crud-gen\n遵循 RuyiAdmin 包结构与 @PreAuthorize 权限标识规范。' }
+];
+
+/* ====== Agent 数据 ====== */
+let agents = [
+  { id: 1, name: 'code-review', scope: 'global', desc: '审查代码变更质量、安全隐患与边界问题', model: 'sonnet', perm: 'plan', tools: ['Read', 'Grep', 'Glob'],
+    prompt: '你是一名严格的代码审查员。\n- 优先检查边界条件、错误处理与安全风险。\n- 只输出具体文件与行号级别的问题，不改写业务代码。' },
+  { id: 2, name: 'docs-writer', scope: 'global', desc: '整理模块说明、API 文档与变更记录', model: 'haiku', perm: 'acceptEdits', tools: ['Read', 'Grep', 'Glob', 'Edit', 'Write'],
+    prompt: '根据当前代码事实编写简洁清晰的中文技术文档，禁止编造未核实的接口。' },
+  { id: 3, name: 'memory-auditor', scope: 'memory', desc: '核对记忆存储格式与 schema 一致性', model: 'inherit', perm: 'plan', tools: ['Read', 'Grep', 'Glob'],
+    prompt: '检查 memory_store 与 schema 变更是否破坏既有索引与隔离约定。' },
+  { id: 4, name: 'test-runner', scope: 'memory', desc: '运行存储层单元测试并定位失败原因', model: 'haiku', perm: 'default', tools: ['Read', 'Grep', 'Bash'],
+    prompt: '执行 pytest 并总结失败用例的根因，不擅自放宽断言。' },
+  { id: 5, name: 'ui-reviewer', scope: 'studio', desc: '检查原型页结构简洁度与跨项目规范一致性', model: 'sonnet', perm: 'plan', tools: ['Read', 'Glob'],
+    prompt: '评审 HTML 原型布局是否足够简洁，避免多余嵌套与外部依赖。' },
+  { id: 6, name: 'backend-helper', scope: 'ruyiadmin', desc: '协助定位后端接口与权限校验问题', model: 'opus', perm: 'default', tools: ['Read', 'Grep', 'Glob', 'Edit', 'Bash'],
+    prompt: '定位问题前先搜索调用链与权限拦截器，给出最小修复方案。' }
+];
+
+/* ====== 模型字典数据 ====== */
+let modelProfiles = [
+  { id: 301, name: '原生 · 继承主会话', type: 'anthropic', modelId: '(由主会话决定)', baseUrl: 'api.anthropic.com', keyStatus: 'inherited', usedBy: [] },
+  { id: 302, name: 'Claude Sonnet 4.5', type: 'anthropic', modelId: 'claude-sonnet-4-5', baseUrl: 'api.anthropic.com', keyStatus: 'saved', usedBy: [1, 5] },
+  { id: 303, name: '火山方舟 · DeepSeek V3', type: 'third', modelId: 'deepseek-v3-250324', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', keyStatus: 'saved', usedBy: [] },
+  { id: 304, name: 'Gemini 2.5 Pro', type: 'third', modelId: 'gemini-2.5-pro', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', keyStatus: 'saved', usedBy: [] },
+  { id: 305, name: 'GLM-4-Flash（智谱）', type: 'third', modelId: 'glm-4-flash', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', keyStatus: 'saved', usedBy: [] },
+];
+let selectedProfileId = 301;
+let modelDictFilter = 'all';
+
+let currentCtx = 'all';
+let memFilter = 'all';
+let skillFilter = 'all';
+let selectedMemId = 101;
+let selectedSkillId = 201;
+let selectedAgentId = 1;
+let agentModelSource = 'native'; // native | native-pick | third
+let memEditMode = false;
+let skillShowMd = false;
+let agentShowMd = false;
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const projName = id => PROJECTS.find(p => p.id === id)?.name || id;
+const projPath = id => PROJECTS.find(p => p.id === id)?.path || id;
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function switchTab(tabId) {
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabId));
+}
+
+/* ====== 总览渲染（全部数字实时联动） ====== */
+function renderOverview() {
+  const activeMems = memories.filter(m => !m.archived && (currentCtx === 'all' || m.project === currentCtx));
+  const activeSkills = skills.filter(s => currentCtx === 'all' || s.mounts.includes(currentCtx) || s.mounts.includes('global'));
+  const activeAgents = agents.filter(a => currentCtx === 'all' || a.scope === currentCtx || a.scope === 'global');
+
+  const todoCount = curateQueue.length + skills.filter(s => s.status !== 'central').length;
+
+  $('#kpiMem').innerHTML = `${activeMems.length}<small>条</small>`;
+  $('#kpiSkill').innerHTML = `${activeSkills.length}<small>个</small>`;
+  $('#kpiAgent').innerHTML = `${activeAgents.length}<small>个</small>`;
+  $('#kpiTodo').innerHTML = `${todoCount}<small>项</small>`;
+  $('#badgeMem').textContent = activeMems.length;
+  $('#badgeSkill').textContent = activeSkills.length;
+  $('#badgeAgent').textContent = activeAgents.length;
+  $('#curateCountBadge').textContent = curateQueue.length;
+  $('#quickCurateCount').textContent = `${curateQueue.length} 条待审 →`;
+
+  $('#ctxPill').textContent = `视图：${currentCtx === 'all' ? '全部项目' : projName(currentCtx)}`;
+
+  const q = $('#globalSearch').value.trim().toLowerCase();
+  const rows = PROJECTS.filter(p => !q || p.name.toLowerCase().includes(q) || p.path.toLowerCase().includes(q));
+
+  $('#matrixBody').innerHTML = rows.map(p => {
+    const mCnt = memories.filter(m => !m.archived && m.project === p.id).length;
+    const sCnt = skills.filter(s => s.mounts.includes(p.id)).length;
+    const aCnt = agents.filter(a => a.scope === p.id).length;
+    return `
+      <tr>
+        <td>
+          <div class="proj-name">${p.name}</div>
+          <div class="proj-path">${p.path}</div>
+        </td>
+        <td><span class="chip-num g">${mCnt}</span></td>
+        <td><span class="chip-num y">${sCnt}</span></td>
+        <td><span class="chip-num b">${aCnt}</span></td>
+        <td><button class="link-btn" data-pick-proj="${p.id}">切换并管理</button></td>
+      </tr>
+    `;
+  }).join('');
+
+  $$('[data-pick-proj]').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.pickProj;
+      currentCtx = id === 'global' ? 'all' : id;
+      $('#globalProject').value = currentCtx;
+      renderAll();
+      toast(`已切换到：${projName(id)}`);
+    };
+  });
+}
+
+/* ====== 记忆系统渲染 ====== */
+function renderMemories() {
+  const q = $('#globalSearch').value.trim().toLowerCase();
+  const list = memories.filter(m => {
+    const matchCtx = currentCtx === 'all' || m.project === currentCtx;
+    const matchQ = !q || m.title.toLowerCase().includes(q) || m.body.toLowerCase().includes(q);
+    let matchF = true;
+    if (memFilter === 'archived') matchF = m.archived;
+    else if (memFilter === 'auto') matchF = !m.archived && m.src === 'auto';
+    else if (memFilter === 'manual') matchF = !m.archived && m.src === 'manual';
+    else matchF = !m.archived;
+    return matchCtx && matchQ && matchF;
+  });
+
+  $('#memListCount').textContent = list.length;
+  if (list.length && !list.some(m => m.id === selectedMemId)) selectedMemId = list[0].id;
+
+  $('#memList').innerHTML = list.length ? list.map(m => `
+    <div class="list-item ${m.id === selectedMemId ? 'active' : ''}" data-mid="${m.id}">
+      <div class="item-top">
+        <span>${m.title}</span>
+      </div>
+      <div class="item-desc">${m.body}</div>
+      <div class="item-tags">
+        <span class="mini-pill g">${projName(m.project)}</span>
+        <span class="mini-pill">${m.src === 'auto' ? '自动记录' : '手动写入'}</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--muted)">${m.time}</span>
+      </div>
+    </div>
+  `).join('') : '<div style="padding:20px;color:var(--muted);font-size:13px">当前筛选下暂无记忆条目</div>';
+
+  $$('[data-mid]').forEach(el => {
+    el.onclick = () => {
+      selectedMemId = +el.dataset.mid;
+      memEditMode = false;
+      renderMemories();
+    };
+  });
+
+  fillMemoryDetail();
+}
+
+function fillMemoryDetail() {
+  const m = memories.find(x => x.id === selectedMemId);
+  if (!m) return;
+
+  $('#mTitleDisplay').textContent = m.title;
+  $('#mPathDisplay').textContent = `E:\\claudeMemory\\${m.project}\\memories\\mem-${m.id}.md`;
+  $('#mArchiveBtn').textContent = m.archived ? '恢复' : '归档';
+
+  $('#mMetaPills').innerHTML = `
+    <span class="mini-pill g">${projName(m.project)}</span>
+    <span class="mini-pill">${m.src === 'auto' ? '自动记录' : '手动写入'}</span>
+    <span class="mini-pill b">${m.kind}</span>
+    ${m.archived ? '<span class="mini-pill p">已归档</span>' : ''}
+  `;
+
+  $('#mReadArea').textContent = m.body;
+  $('#mReadArea').style.display = memEditMode ? 'none' : 'block';
+  $('#mEditArea').style.display = memEditMode ? 'block' : 'none';
+  $('#mEditToggleBtn').textContent = memEditMode ? '返回阅读' : '编辑正文';
+
+  if (memEditMode) {
+    $('#mTitleInput').value = m.title;
+    $('#mProjInput').value = m.project;
+    $('#mKindInput').value = m.kind;
+    $('#mBodyInput').value = m.body;
+  }
+}
+
+/* ====== Skill 资产渲染 ====== */
+function renderSkills() {
+  const q = $('#globalSearch').value.trim().toLowerCase();
+  const list = skills.filter(s => {
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+    let matchF = true;
+    if (skillFilter === 'mounted') matchF = currentCtx === 'all' ? s.mounts.length > 0 : (s.mounts.includes(currentCtx) || s.mounts.includes('global'));
+    else if (skillFilter === 'local') matchF = s.status === 'local';
+    else if (skillFilter === 'update') matchF = s.status === 'update';
+    return matchQ && matchF;
+  });
+
+  $('#skillListCount').textContent = list.length;
+  if (list.length && !list.some(s => s.id === selectedSkillId)) selectedSkillId = list[0].id;
+
+  const badgeMap = {
+    central: '<span class="mini-pill g">中央库</span>',
+    local: '<span class="mini-pill y">本地待提取</span>',
+    update: '<span class="mini-pill p">有更新</span>'
+  };
+
+  $('#skillList').innerHTML = list.length ? list.map(s => `
+    <div class="list-item ${s.id === selectedSkillId ? 'active-yellow' : ''}" data-sid="${s.id}">
+      <div class="item-top">
+        <span>${s.name}</span>
+        ${badgeMap[s.status]}
+      </div>
+      <div class="item-desc">${s.desc}</div>
+      <div class="item-tags">
+        <span class="mini-pill">已挂载 ${s.mounts.length} 处</span>
+        ${s.nestedAgents.length ? '<span class="mini-pill b">含子 Agent</span>' : ''}
+      </div>
+    </div>
+  `).join('') : '<div style="padding:20px;color:var(--muted);font-size:13px">当前筛选下暂无 Skill</div>';
+
+  $$('[data-sid]').forEach(el => {
+    el.onclick = () => {
+      selectedSkillId = +el.dataset.sid;
+      renderSkills();
+    };
+  });
+
+  fillSkillDetail();
+}
+
+function fillSkillDetail() {
+  const s = skills.find(x => x.id === selectedSkillId);
+  if (!s) return;
+
+  $('#sTitleDisplay').textContent = s.name;
+  $('#sPathDisplay').textContent = s.status === 'local'
+    ? `${projPath(s.mounts[0])}\\.claude\\skills\\${s.name}\\SKILL.md`
+    : `~/.claude/skills/${s.name}/SKILL.md`;
+
+  const notice = $('#sNoticeBar');
+  if (s.status === 'local') {
+    notice.style.display = 'flex';
+    notice.className = 'notice-bar yellow';
+    notice.innerHTML = `<span>📦 该 Skill 目前仅在本地项目目录，尚未进入中央资产库</span><button class="btn-primary" id="extractSkillBtn">↑ 提取到中央库</button>`;
+    $('#extractSkillBtn').onclick = () => {
+      s.status = 'central';
+      s.origin = '中央资产库（刚提取）';
+      renderAll();
+      toast(`已将 ${s.name} 提取至中央库`);
+    };
+  } else if (s.status === 'update') {
+    notice.style.display = 'flex';
+    notice.className = 'notice-bar blue';
+    notice.innerHTML = `<span>⬆ 发现上游候选版本 v1.2（安全检查已通过，人工确认后覆盖）</span><button class="btn-primary" id="upgradeSkillBtn">✓ 确认升级</button>`;
+    $('#upgradeSkillBtn').onclick = () => {
+      s.status = 'central';
+      s.origin = '中央资产库（已升至 v1.2）';
+      renderAll();
+      toast(`${s.name} 已升级至 v1.2`);
+    };
+  } else {
+    notice.style.display = 'none';
+  }
+
+  $('#sNameInput').value = s.name;
+  $('#sOriginInput').value = s.origin;
+  $('#sDescInput').value = s.desc;
+  $('#sBodyInput').value = s.body;
+  $('#sNestedRow').textContent = s.nestedAgents.length
+    ? `嵌套子配置：${s.nestedAgents.join(', ')}（Skill 内挂 Agent 定义）`
+    : '嵌套子配置：无';
+
+  $('#sMountChips').innerHTML = PROJECTS.map(p => {
+    const on = s.mounts.includes(p.id);
+    return `<span class="tool-chip ${on ? 'on-yellow' : ''}" data-mount="${p.id}">${on ? '✓ ' : ''}${p.name}</span>`;
+  }).join('');
+
+  $$('#sMountChips .tool-chip').forEach(chip => {
+    chip.onclick = () => {
+      const pid = chip.dataset.mount;
+      if (s.mounts.includes(pid)) s.mounts = s.mounts.filter(x => x !== pid);
+      else s.mounts.push(pid);
+      renderAll();
+      toast(`已更新 ${s.name} 的项目挂载`);
+    };
+  });
+
+  const mdText = `---\nname: ${s.name}\ndescription: ${s.desc}\n---\n\n${s.body}`;
+  $('#sMdPreview').textContent = mdText;
+  $('#sFormArea').style.display = skillShowMd ? 'none' : 'block';
+  $('#sMdPreview').classList.toggle('show', skillShowMd);
+  $('#sToggleMdBtn').textContent = skillShowMd ? '返回表单编辑' : '预览 SKILL.md';
+}
+
+/* ====== Agent 配置渲染 ====== */
+function renderAgents() {
+  const q = $('#globalSearch').value.trim().toLowerCase();
+  const list = agents.filter(a => {
+    const matchCtx = currentCtx === 'all' || a.scope === currentCtx || a.scope === 'global';
+    const matchQ = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
+    return matchCtx && matchQ;
+  });
+
+  $('#agentCount').textContent = list.length;
+  if (list.length && !list.some(a => a.id === selectedAgentId)) selectedAgentId = list[0].id;
+
+  $('#agentList').innerHTML = list.length ? list.map(a => `
+    <div class="list-item ${a.id === selectedAgentId ? 'active-blue' : ''}" data-aid="${a.id}">
+      <div class="item-top">
+        <span>${a.name}</span>
+        <span class="mini-pill b">${a.model}</span>
+      </div>
+      <div class="item-desc">${a.desc}</div>
+      <div class="item-tags">
+        <span class="mini-pill y">${projName(a.scope)}</span>
+        <span class="mini-pill">${a.perm}</span>
+      </div>
+    </div>
+  `).join('') : '<div style="padding:20px;color:var(--muted);font-size:13px">当前筛选下暂无 Sub Agent</div>';
+
+  $$('[data-aid]').forEach(el => {
+    el.onclick = () => {
+      selectedAgentId = +el.dataset.aid;
+      renderAgents();
+    };
+  });
+
+  fillAgentEditor();
+}
+
+function fillAgentEditor() {
+  const a = agents.find(x => x.id === selectedAgentId);
+  if (!a) return;
+
+  $('#edTitle').textContent = a.name;
+  $('#edFile').textContent = a.scope === 'global'
+    ? `~/.claude/agents/${a.name}.md`
+    : `${projPath(a.scope)}\\.claude\\agents\\${a.name}.md`;
+
+  $('#fName').value = a.name;
+  $('#fScope').value = a.scope;
+  $('#fDesc').value = a.desc;
+  $('#fPerm').value = a.perm;
+  $('#fPrompt').value = a.prompt;
+
+  // 模型来源胶囊同步
+  const src = a.modelSource || 'native';
+  agentModelSource = src;
+  $$('#modelSourcePills .seg-pill').forEach(b => b.classList.toggle('on', b.dataset.src === src));
+  $('#nativePickRow').style.display = src === 'native-pick' ? 'block' : 'none';
+  $('#thirdPartyRow').style.display = src === 'third' ? 'block' : 'none';
+
+  // 原生模型胶囊
+  $$('#modelPills .seg-pill').forEach(btn => btn.classList.toggle('on', btn.dataset.val === a.model));
+
+  // 第三方下拉：填充字典选项
+  const thirdProfiles = modelProfiles.filter(p => p.type === 'third');
+  $('#fModelProfile').innerHTML = `<option value="">—— 请选择 ——</option>` +
+    thirdProfiles.map(p => `<option value="${p.id}" ${a.profileId === p.id ? 'selected' : ''}>${p.name}</option>`).join('');
+  updateProfilePreview(a.profileId);
+
+  $('#toolChips').innerHTML = ALL_TOOLS.map(t => {
+    const on = a.tools.includes(t);
+    return `<span class="tool-chip ${on ? 'on' : ''}" data-tool="${t}">${on ? '✓ ' : ''}${t}</span>`;
+  }).join('');
+
+  $$('#toolChips .tool-chip').forEach(chip => {
+    chip.onclick = () => {
+      const t = chip.dataset.tool;
+      if (a.tools.includes(t)) a.tools = a.tools.filter(x => x !== t);
+      else a.tools.push(t);
+      fillAgentEditor();
+    };
+  });
+
+  // md 预览内容
+  let modelLine = '';
+  if (src === 'native-pick') modelLine = `model: ${a.model || 'claude-sonnet-4-5'}`;
+  else if (src === 'third') {
+    const p = modelProfiles.find(x => x.id === a.profileId);
+    modelLine = p ? `model: ${p.modelId}  # via ${p.name}` : 'model: (未选择配置档)';
+  }
+  const mdText = `---\nname: ${a.name}\ndescription: ${a.desc}\n${modelLine ? modelLine + '\n' : ''}permissionMode: ${a.perm}\ntools: ${a.tools.join(', ')}\n---\n\n${a.prompt}`;
+  $('#mdPreview').textContent = mdText;
+  $('#formArea').style.display = agentShowMd ? 'none' : 'block';
+  $('#mdPreview').classList.toggle('show', agentShowMd);
+  $('#toggleMdBtn').textContent = agentShowMd ? '返回表单编辑' : '预览 .md 源码';
+}
+
+function updateProfilePreview(profileId) {
+  const p = modelProfiles.find(x => x.id === +profileId);
+  const box = $('#profilePreview');
+  if (!box) return;
+  if (p) {
+    box.innerHTML = `<strong style="color:var(--ink);font-size:12.5px">${p.name}</strong>
+      <span>模型：${p.modelId}</span>
+      <span>Base URL：${p.baseUrl}</span>
+      <span>Key：<span class="mini-pill g">已保存</span></span>`;
+  } else {
+    box.innerHTML = '<span>选择配置档后显示摘要</span>';
+  }
+}
+
+/* ====== 模型字典渲染 ====== */
+function renderModels() {
+  const list = modelProfiles.filter(p => {
+    if (modelDictFilter === 'anthropic') return p.type === 'anthropic';
+    if (modelDictFilter === 'third') return p.type === 'third';
+    if (modelDictFilter === 'used') return p.usedBy.length > 0;
+    return true;
+  });
+
+  $('#modelProfileCount').textContent = list.length;
+  $('#badgeModels').textContent = modelProfiles.length;
+
+  if (list.length && !list.some(p => p.id === selectedProfileId)) selectedProfileId = list[0].id;
+
+  $('#modelProfileList').innerHTML = list.map(p => {
+    const isSelected = p.id === selectedProfileId;
+    return `
+      <div class="list-item ${isSelected ? 'active-blue' : ''}" data-mpid="${p.id}">
+        <div class="item-top">
+          <span>${p.name}</span>
+          <span class="mini-pill ${p.type === 'anthropic' ? 'g' : 'b'}">${p.type === 'anthropic' ? '原生' : '第三方'}</span>
+        </div>
+        <div class="item-desc" style="font-family:Consolas,monospace;font-size:11px">${p.baseUrl}</div>
+        <div class="item-tags">
+          <span class="mini-pill">${p.modelId}</span>
+          ${p.keyStatus === 'inherited' ? '<span class="mini-pill">继承</span>' : '<span class="mini-pill g">Key ✓</span>'}
+          ${p.usedBy.length ? `<span class="mini-pill b">被引用 ${p.usedBy.length} 个</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  $$('[data-mpid]').forEach(el => {
+    el.onclick = () => { selectedProfileId = +el.dataset.mpid; renderModels(); };
+  });
+
+  fillModelProfileDetail();
+}
+
+function fillModelProfileDetail() {
+  const p = modelProfiles.find(x => x.id === selectedProfileId);
+  if (!p) return;
+
+  $('#mpTitle').textContent = p.name;
+  $('#mpOriginBadge').textContent = `来源：${p.keyStatus === 'inherited' ? '系统继承' : '手动录入'}`;
+  $('#mpName').value = p.name;
+  $('#mpModelId').value = p.modelId;
+  $('#mpBaseUrl').value = p.baseUrl;
+  $('#mpBaseUrl').disabled = p.type === 'anthropic';
+
+  $$('#mpTypePills .seg-pill').forEach(b => b.classList.toggle('on', b.dataset.mptype === p.type));
+  $('#mpAnthropicNote').style.display = p.type === 'anthropic' ? 'flex' : 'none';
+
+  const keyBadge = $('#mpKeyBadge');
+  if (p.keyStatus === 'inherited') {
+    keyBadge.textContent = '继承主会话（无需配置）';
+    keyBadge.className = 'mini-pill';
+    $('#mpReplaceKeyBtn').style.display = 'none';
+  } else {
+    keyBadge.textContent = 'Key 已保存';
+    keyBadge.className = 'mini-pill g';
+    $('#mpReplaceKeyBtn').style.display = '';
+  }
+  $('#mpKeyInputRow').style.display = 'none';
+
+  const usedAgents = agents.filter(a => a.profileId === p.id);
+  const usedBar = $('#mpUsedBar');
+  if (usedAgents.length) {
+    usedBar.style.display = 'flex';
+    usedBar.innerHTML = `⚠ 此配置档被 ${usedAgents.length} 个 Sub Agent 引用（${usedAgents.map(a => a.name).join('、')}），删除前需先为它们改派配置档。`;
+  } else {
+    usedBar.style.display = 'none';
+  }
+
+  $('#mpUsedAgents').innerHTML = usedAgents.length
+    ? usedAgents.map(a => `<span class="mini-pill b" style="margin:3px">${a.name} · ${projName(a.scope)}</span>`).join('')
+    : '<span style="color:var(--muted)">当前无 Agent 引用此配置档</span>';
+}
+
+/* ====== 弹窗：沉淀整理 & 索引状态 ====== */
+function openCurateModal() {
+  $('#modalTitle').textContent = `✨ 待沉淀记忆整理 (${curateQueue.length} 条)`;
+  if (!curateQueue.length) {
+    $('#modalBody').innerHTML = `<p style="color:var(--muted)">当前没有待沉淀的积压记忆。</p>`;
+  } else {
+    $('#modalBody').innerHTML = curateQueue.map(c => `
+      <div class="curate-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong>${c.title}</strong>
+          <span class="mini-pill g">${projName(c.project)} · ${c.kind}</span>
+        </div>
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">${c.body}</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn-ghost btn-danger" data-drop="${c.id}">丢弃</button>
+          <button class="btn-primary" data-adopt="${c.id}">✓ 采纳写入</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  $('#modalBackdrop').classList.add('open');
+
+  $$('[data-adopt]').forEach(btn => {
+    btn.onclick = () => {
+      const id = +btn.dataset.adopt;
+      const item = curateQueue.find(x => x.id === id);
+      if (item) {
+        memories.unshift({ id: Date.now(), project: item.project, title: item.title, src: 'auto', kind: item.kind, archived: false, time: '刚刚', body: item.body });
+        curateQueue = curateQueue.filter(x => x.id !== id);
+        renderAll();
+        openCurateModal();
+        toast('已采纳并写入记忆库');
+      }
+    };
+  });
+  $$('[data-drop]').forEach(btn => {
+    btn.onclick = () => {
+      const id = +btn.dataset.drop;
+      curateQueue = curateQueue.filter(x => x.id !== id);
+      renderAll();
+      openCurateModal();
+      toast('已丢弃该条建议');
+    };
+  });
+}
+
+function renderAll() {
+  renderOverview();
+  renderMemories();
+  renderSkills();
+  renderAgents();
+  renderModels();
+}
+
+/* ====== 事件绑定 ====== */
+$$('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$$('[data-jump]').forEach(el => el.onclick = () => switchTab(el.dataset.jump));
+$('#globalProject').onchange = e => { currentCtx = e.target.value; renderAll(); };
+$('#resetCtxBtn').onclick = () => { currentCtx = 'all'; $('#globalProject').value = 'all'; renderAll(); };
+$('#globalSearch').oninput = renderAll;
+
+$$('.swatch').forEach(s => {
+  s.onclick = () => {
+    $$('.swatch').forEach(x => x.classList.remove('on'));
+    s.classList.add('on');
+    document.body.className = s.dataset.theme;
+  };
+});
+
+/* 记忆事件 */
+$$('#memFilterPills .filter-pill').forEach(p => {
+  p.onclick = () => {
+    $$('#memFilterPills .filter-pill').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    memFilter = p.dataset.mf;
+    renderMemories();
+  };
+});
+$('#mEditToggleBtn').onclick = () => { memEditMode = !memEditMode; fillMemoryDetail(); };
+$('#mCancelEditBtn').onclick = () => { memEditMode = false; fillMemoryDetail(); };
+$('#mSaveBtn').onclick = () => {
+  const m = memories.find(x => x.id === selectedMemId);
+  if (!m) return;
+  m.title = $('#mTitleInput').value.trim() || m.title;
+  m.project = $('#mProjInput').value;
+  m.kind = $('#mKindInput').value;
+  m.body = $('#mBodyInput').value;
+  m.time = '刚刚';
+  memEditMode = false;
+  renderAll();
+  toast('记忆已保存（原型模拟）');
+};
+$('#mArchiveBtn').onclick = () => {
+  const m = memories.find(x => x.id === selectedMemId);
+  if (!m) return;
+  m.archived = !m.archived;
+  renderAll();
+  toast(m.archived ? '已归档' : '已恢复');
+};
+$('#mDeleteBtn').onclick = () => {
+  if (memories.length <= 1) return toast('至少保留一条示例记忆');
+  memories = memories.filter(x => x.id !== selectedMemId);
+  selectedMemId = memories[0].id;
+  renderAll();
+  toast('已删除记忆（原型模拟）');
+};
+$('#newMemBtn').onclick = () => {
+  const id = Date.now();
+  const proj = currentCtx === 'all' ? 'memory' : currentCtx;
+  memories.unshift({ id, project: proj, title: '新建手动记忆', src: 'manual', kind: '架构决策', archived: false, time: '刚刚', body: '在这里记录关键决策或约束…' });
+  selectedMemId = id;
+  memEditMode = true;
+  renderAll();
+  toast('已创建新记忆草稿');
+};
+$('#openCurateBtn').onclick = openCurateModal;
+$('#quickCurateBtn').onclick = () => { switchTab('memory'); openCurateModal(); };
+$('#indexStatusBtn').onclick = () => {
+  $('#modalTitle').textContent = '索引与向量状态摘要';
+  $('#modalBody').innerHTML = `
+    <div class="curate-item">
+      <div style="margin-bottom:6px"><strong>SQLite 状态库：</strong><code>E:\\claudeMemory\\.state\\state.db</code> · <span style="color:#2B8A3E">正常</span></div>
+      <div><strong>Chroma 向量库：</strong>按项目 collection 隔离 · 已索引 ${memories.filter(m => !m.archived).length} 条正文</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0">日常使用无需关心分块与向量细节；若出现检索异常可点击重建索引。</p>
+  `;
+  $('#modalBackdrop').classList.add('open');
+};
+$('#closeModalBtn').onclick = () => $('#modalBackdrop').classList.remove('open');
+
+/* Skill 事件 */
+$$('#skillFilterPills .filter-pill').forEach(p => {
+  p.onclick = () => {
+    $$('#skillFilterPills .filter-pill').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    skillFilter = p.dataset.sf;
+    renderSkills();
+  };
+});
+$('#sToggleMdBtn').onclick = () => { skillShowMd = !skillShowMd; fillSkillDetail(); };
+$('#sSaveBtn').onclick = () => {
+  const s = skills.find(x => x.id === selectedSkillId);
+  if (!s) return;
+  s.name = $('#sNameInput').value.trim() || s.name;
+  s.desc = $('#sDescInput').value.trim();
+  s.body = $('#sBodyInput').value;
+  renderAll();
+  toast(`已保存 Skill：${s.name}`);
+};
+$('#newSkillBtn').onclick = () => {
+  const id = Date.now();
+  skills.unshift({ id, name: 'new-skill', status: 'central', origin: '中央资产库', desc: '填写该 Skill 的触发场景与能力', mounts: currentCtx === 'all' ? ['global'] : [currentCtx], nestedAgents: [], body: '# new-skill\n在这里编写 Skill 规范…' });
+  selectedSkillId = id;
+  skillShowMd = false;
+  renderAll();
+  toast('已新建 Skill 草稿');
+};
+$('#scanSkillBtn').onclick = () => toast('扫描完成：本地共有 2 个待提取 Skill（演示）');
+
+/* Agent 事件 */
+// 模型来源切换（三胶囊）
+$$('#modelSourcePills .seg-pill').forEach(btn => {
+  btn.onclick = () => {
+    const a = agents.find(x => x.id === selectedAgentId);
+    if (!a) return;
+    agentModelSource = btn.dataset.src;
+    a.modelSource = btn.dataset.src;
+    fillAgentEditor();
+  };
+});
+
+// 原生模型胶囊
+$$('#modelPills .seg-pill').forEach(btn => {
+  btn.onclick = () => {
+    const a = agents.find(x => x.id === selectedAgentId);
+    if (a) { a.model = btn.dataset.val; fillAgentEditor(); }
+  };
+});
+
+// 第三方配置档下拉
+$('#fModelProfile').onchange = e => {
+  const a = agents.find(x => x.id === selectedAgentId);
+  if (a) { a.profileId = +e.target.value || null; updateProfilePreview(a.profileId); }
+};
+
+$('#goModelDictBtn').onclick = () => switchTab('models');
+$('#toggleMdBtn').onclick = () => { agentShowMd = !agentShowMd; fillAgentEditor(); };
+$('#saveAgentBtn').onclick = () => {
+  const a = agents.find(x => x.id === selectedAgentId);
+  if (!a) return;
+  a.name = $('#fName').value.trim() || a.name;
+  a.scope = $('#fScope').value;
+  a.desc = $('#fDesc').value.trim();
+  a.perm = $('#fPerm').value;
+  a.prompt = $('#fPrompt').value;
+  renderAll();
+  toast(`已保存 ${a.name}.md（原型模拟）`);
+};
+$('#newAgentBtn').onclick = () => {
+  const id = Date.now();
+  agents.unshift({ id, name: 'new-agent', scope: currentCtx === 'all' ? 'global' : currentCtx, desc: '填写职责与触发时机', model: 'claude-sonnet-4-5', modelSource: 'native', perm: 'default', tools: ['Read', 'Grep', 'Glob'], prompt: '在这里编写系统提示词…' });
+  selectedAgentId = id;
+  agentShowMd = false;
+  renderAll();
+  toast('已新建 Sub Agent 草稿');
+};
+$('#quickNewAgent').onclick = () => { switchTab('agents'); $('#newAgentBtn').click(); };
+$('#delAgentBtn').onclick = () => {
+  if (agents.length <= 1) return toast('至少保留一个示例 Agent');
+  agents = agents.filter(x => x.id !== selectedAgentId);
+  selectedAgentId = agents[0].id;
+  renderAll();
+  toast('已移除 Agent（原型模拟）');
+};
+
+/* 模型字典事件 */
+$$('#modelFilterPills .filter-pill').forEach(p => {
+  p.onclick = () => {
+    $$('#modelFilterPills .filter-pill').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    modelDictFilter = p.dataset.mdf;
+    renderModels();
+  };
+});
+$$('#mpTypePills .seg-pill').forEach(btn => {
+  btn.onclick = () => {
+    const p = modelProfiles.find(x => x.id === selectedProfileId);
+    if (!p) return;
+    p.type = btn.dataset.mptype;
+    if (p.type === 'anthropic') { p.baseUrl = 'api.anthropic.com'; p.keyStatus = 'inherited'; }
+    fillModelProfileDetail();
+  };
+});
+$('#mpReplaceKeyBtn').onclick = () => {
+  $('#mpKeyInputRow').style.display = 'block';
+  $('#mpReplaceKeyBtn').style.display = 'none';
+};
+$('#saveModelProfileBtn').onclick = () => {
+  const p = modelProfiles.find(x => x.id === selectedProfileId);
+  if (!p) return;
+  p.name = $('#mpName').value.trim() || p.name;
+  p.modelId = $('#mpModelId').value.trim() || p.modelId;
+  if (p.type === 'third') p.baseUrl = $('#mpBaseUrl').value.trim() || p.baseUrl;
+  const newKey = $('#mpKeyInput').value.trim();
+  if (newKey) { p.keyStatus = 'saved'; $('#mpKeyInput').value = ''; }
+  renderAll();
+  toast(`已保存配置档：${p.name}`);
+};
+$('#delModelProfileBtn').onclick = () => {
+  const p = modelProfiles.find(x => x.id === selectedProfileId);
+  if (!p) return;
+  if (p.usedBy.length || agents.some(a => a.profileId === p.id)) return toast('有 Agent 正在引用此配置档，请先改派后再删除');
+  if (modelProfiles.length <= 1) return toast('至少保留一个配置档');
+  modelProfiles = modelProfiles.filter(x => x.id !== selectedProfileId);
+  selectedProfileId = modelProfiles[0].id;
+  renderAll();
+  toast('已删除配置档');
+};
+$('#newModelProfileBtn').onclick = () => {
+  const id = Date.now();
+  modelProfiles.push({ id, name: '新建配置档', type: 'third', modelId: '', baseUrl: '', keyStatus: 'none', usedBy: [] });
+  selectedProfileId = id;
+  renderModels();
+  toast('已新建配置档草稿，请填写参数后保存');
+};
+$('#importFromSettingsBtn').onclick = () => {
+  toast('已从 ~/.claude/settings.json 读取到 2 个模型端点（演示）');
+};
+
+$('#syncBtn').onclick = () => toast('已刷新本地配置扫描（原型模拟）');
+$('#healthCard').onclick = () => { switchTab('skills'); toast('已定位到待处理的 Skill 与记忆'); };
+
+renderAll();
+</script>
+</body>
+</html>
