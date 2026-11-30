@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>AgentManageSystem · 运行机制图：壳、脑与主从集群</title>
+<style>
+  :root{
+    --ink:#1f2430; --paper:#f6f7f9; --line:#c9cfda;
+    --blue:#2563eb; --amber:#d97706; --green:#059669; --red:#dc2626;
+    --node:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 20px 60px;background:var(--paper);color:var(--ink);
+       font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;line-height:1.7}
+  .wrap{max-width:1000px;margin:0 auto}
+
+  header{border:1px solid var(--line);background:var(--node);border-radius:10px;padding:14px 18px;margin-bottom:22px}
+  header h1{margin:0 0 6px;font-size:19px}
+  header p{margin:3px 0;color:#5b6472;font-size:12.5px}
+  .badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:600;vertical-align:1px}
+  .b-fact{background:#dcfce7;color:var(--green)}
+  .b-mech{background:#dbeafe;color:var(--blue)}
+
+  h2{font-size:16px;margin:36px 0 14px;padding-left:10px;border-left:4px solid var(--blue)}
+  .lead{color:#5b6472;font-size:13px;margin-top:-6px}
+
+  .node{background:var(--node);border:1.5px solid var(--line);border-radius:9px;
+        padding:10px 16px;text-align:center}
+  .node b{font-size:14.5px}
+  .node .sub{display:block;font-size:12px;color:#5b6472;margin-top:3px}
+  .node.shell{border-color:var(--blue);border-width:2px}
+  .node.brain{border-color:var(--amber);border-width:2px}
+  .node.you{border-color:var(--ink);border-width:2px;font-weight:700}
+  .harrow{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap}
+  .harrow .node{min-width:190px;flex:0 1 240px}
+  .hsep{padding:0 12px;color:#8a93a3;font-weight:700;font-size:16px}
+  .varrow{text-align:center;color:#8a93a3;font-size:15px;padding:2px 0}
+  .varrow::before{content:"▼"}
+
+  .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}
+  .cfgcard{background:var(--node);border:1.5px solid var(--line);border-radius:9px;padding:12px 14px}
+  .cfgcard h3{margin:0 0 8px;font-size:13.5px}
+  .cfgcard code{background:#eef1f6;padding:1px 6px;border-radius:4px;font-size:12px;word-break:break-all}
+  .cfgcard table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  .cfgcard td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}
+  .cfgcard td:first-child{color:#5b6472;white-space:nowrap}
+
+  .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .pcard{background:var(--node);border:1.5px solid var(--line);border-radius:9px;padding:12px 14px}
+  .pcard h3{margin:0 0 6px;font-size:13.5px}
+  .pcard p{margin:4px 0;font-size:12.5px;color:#39404d}
+  .pcard .ex{font-size:11.5px;color:#5b6472;background:#f0f5ff;border-radius:6px;padding:5px 8px;margin-top:6px}
+
+  .lane{border:1.5px solid var(--blue);border-radius:10px;padding:16px 18px;background:#f0f5ff}
+  .step{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+  .stepnum{flex:0 0 26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;
+           font-weight:700;text-align:center;line-height:26px;font-size:13px}
+  .stepbody{flex:1}
+  .stepbody b{font-size:13.5px}
+  .stepbody p{margin:3px 0 0;font-size:12.5px;color:#39404d}
+
+  .subbox{background:var(--node);border:2px solid var(--amber);border-radius:10px;padding:12px 16px;margin:10px 0 10px 36px}
+  .subbox h4{margin:0 0 6px;font-size:13.5px;color:var(--amber)}
+  .subbox p{margin:3px 0;font-size:12.5px}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tool{background:#fef3c7;color:#92400e;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:600}
+  .report{background:#10141d;color:#d7dde8;border-radius:8px;padding:10px 14px;margin-top:8px;
+          font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap}
+
+  .callout{border-left:4px solid var(--green);background:#ecfdf5;border-radius:0 8px 8px 0;
+           padding:10px 14px;margin-top:14px;font-size:12.5px}
+
+  table.roster{width:100%;border-collapse:collapse;background:var(--node);font-size:12.5px;
+               border:1.5px solid var(--line);border-radius:9px;overflow:hidden}
+  table.roster th{background:#eef1f6;padding:8px 10px;text-align:left;font-size:12.5px}
+  table.roster td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+  .risk{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600}
+  .r-low{background:#dcfce7;color:var(--green)}
+  .r-mid{background:#dbeafe;color:var(--blue)}
+  .r-high{background:#fee2e2;color:var(--red)}
+
+  .legend{margin-top:36px;font-size:12px;color:#5b6472;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>运行机制图：壳、脑与主从集群</h1>
+  <p><b>用途</b>：讲清本工作区背后的机器怎么连、怎么跑——不是规矩，是物理结构。看完应该能回答：模型怎么换的、一个会话里有什么、集群什么时候形成、为什么省 token。</p>
+  <p><b>覆盖范围</b>：Claude Code 壳 + 可换模型 + 单会话组件 + 主从派工机制。不含业务规则（那在 AGENTS.md 与 <a href="工作台-治理逻辑图.html">治理逻辑图</a>）。</p>
+  <p><b>对应文档</b>：AGENTS.md §二·6（主从派工）· CLAUDE.md（用户画像·主从模式）· <code>C:\Users\15402\.claude\agents\worker.md</code> · <code>20-memory\引入-记忆项目\.claude\settings.json</code></p>
+  <p><b>图例</b>：<span class="badge b-fact">实测</span> = 来自你机器上的真实文件，可打开验证 · <span class="badge b-mech">机制</span> = Claude Code 产品自带行为</p>
+</header>
+
+<!-- ═══ ① 壳与脑 ═══ -->
+<h2>① 壳与脑是分开的 —— 换模型不改壳</h2>
+<p class="lead">这是你整个配置的核心设计：不装多套 agent 工具，一套壳接任意模型。</p>
+
+<div class="harrow">
+  <div class="node you">你<br><span class="sub">敲字 / 看结果</span></div>
+  <div class="hsep">⇄</div>
+  <div class="node shell">壳：Claude Code<br><span class="sub">管工具、会话、skill、记忆 MCP<br>壳永远不变，技能全继承</span></div>
+  <div class="hsep">⇄</div>
+  <div class="node brain">脑：模型<br><span class="sub">settings.json 三个字段决定<br>换脑 = 改三行配置</span></div>
+</div>
+
+<div class="cfg">
+  <div class="cfgcard">
+    <h3><span class="badge b-mech">机制</span> 控制脑的三个字段</h3>
+    <table>
+      <tr><td>ANTHROPIC_BASE_URL</td><td>请求发给谁（API 地址）</td></tr>
+      <tr><td>ANTHROPIC_AUTH_TOKEN</td><td>身份凭据（key）</td></tr>
+      <tr><td>ANTHROPIC_MODEL</td><td>用哪个模型</td></tr>
+    </table>
+  </div>
+  <div class="cfgcard">
+    <h3><span class="badge b-fact">实测</span> 同一个壳，两个脑（真实对照）</h3>
+    <table>
+      <tr><td>记忆项目配置</td><td>URL：<code>ark.cn-beijing.volces.com/api/plan</code>（火山方舟）<br>模型：<code>kimi-k3.1-pro</code></td></tr>
+      <tr><td>当前这个会话</td><td>模型：<code>glm-5.3-flash</code></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ ② 单会话解剖 ═══ -->
+<h2>② 一个会话里装了什么（以当前会话为例）</h2>
+<p class="lead">你跟主 agent 对话时，背后同时在线的五样东西。</p>
+
+<div class="parts">
+  <div class="pcard"><h3>主 agent</h3><p>跟你对话、做评估、派工、汇报的那个"我"。持有完整对话历史。</p><div class="ex">脑 = GLM（本会话）</div></div>
+  <div class="pcard"><h3>工具箱</h3><p>读写文件、执行命令、搜索、联网。壳自带，主 agent 全套可用。</p><div class="ex">子 agent 只拿到其中一部分（见 ③）</div></div>
+  <div class="pcard"><h3>Skill（说明书库）</h3><p>40+ 本说明书，<b>用到哪本才翻开哪本</b>——翻开才占记忆，平时零成本。</p><div class="ex">实测：arkcli 全家桶、the-fool、thinking-partner 等</div></div>
+  <div class="pcard"><h3>记忆 MCP</h3><p>跨会话记忆的读写接口，按项目目录自动隔离。</p><div class="ex">实测：memory_recall / remember / list 等 8 个工具</div></div>
+  <div class="pcard"><h3>钩子（Hooks）</h3><p>会话结束时自动触发的事，不需要你记得。</p><div class="ex">实测：SessionEnd 自动把本次结论归档进记忆库</div></div>
+</div>
+
+<!-- ═══ ③ 主从集群 ═══ -->
+<h2>③ 主从集群怎么运转 —— 派工时才形成，平时不存在</h2>
+
+<div class="lane">
+  <div class="step">
+    <div class="stepnum">1</div>
+    <div class="stepbody"><b>主 agent 评估（守门）</b>
+      <p>这活边界清晰、不需要跟你讨论、中间过程很长？→ 值得派。有分歧要讨论、一句话能干完的 → 主 agent 自己干。不默认走集群。</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="stepnum">2</div>
+    <div class="stepbody"><b>写任务书，派工</b>
+      <p>主 agent 把<b>背景 + 目标 + 边界 + 文件路径</b>写成一份任务书发出去。子 agent <b>看不到主对话历史</b>——任务书必须自包含，这是最容易翻车的环节。</p>
+    </div>
+  </div>
+
+  <div class="subbox">
+    <h4><span class="badge b-fact">实测</span> 子 agent：worker（定义在 C:\Users\15402\.claude\agents\worker.md）</h4>
+    <p>新开一个干净的脑子（模型同为 glm-5.3-flash），独立上下文，干完销毁。它的纪律：只做任务书里那一个任务；缺关键信息先问不猜；没验证过的结果不交回。</p>
+    <div class="tools">
+      <span class="tool">Read 读</span><span class="tool">Grep 搜</span><span class="tool">Glob 找</span>
+      <span class="tool">Edit 改</span><span class="tool">Write 写</span><span class="tool">Bash 命令</span>
+    </div>
+    <div class="report">回报单（主 agent 只看这一段）：
+做了什么：&lt;1-3 句&gt;
+改了哪些文件：&lt;路径列表&gt;
+验证方式与结果：&lt;命令&gt; → &lt;关键输出&gt;
+遗留问题 / 需要主 agent 决策的点：&lt;没有就写"无"&gt;</div>
+  </div>
+
+  <div class="step">
+    <div class="stepnum">3</div>
+    <div class="stepbody"><b>验收 + 销毁</b>
+      <p>主 agent 只收回报单，验收后向你汇报。子 agent 的上下文随之销毁——中间试错不留在主对话里。</p>
+    </div>
+  </div>
+</div>
+
+<div class="callout">
+  <b>为什么这样省 token（集群存在的唯一理由）</b>：子 agent 干活时读的几十个文件、跑测试的输出、试错过程——全部留在它自己的脑子里，随销毁消失。主对话只留一张回报单。若主 agent 亲自干，这些中间过程会全部灌进对话历史，之后你每说一句话，都要为"越来越长的历史"重复付费。
+</div>
+
+<!-- ═══ ④ 花名册 ═══ -->
+<h2>④ 子 agent 花名册 —— 越危险的活，工具越少</h2>
+<p class="lead"><span class="badge b-mech">机制</span> 除 worker 是你自定义的，其余为 Claude Code 内置类型。</p>
+
+<table class="roster">
+  <tr><th>类型</th><th>用途</th><th>工具权限</th><th>危险度</th></tr>
+  <tr><td><b>worker</b><br><span style="color:#5b6472;font-size:11px">自定义</span></td><td>边界清晰的执行活：改代码、跑测试修到通过</td><td>读写改 + 命令（6 个）</td><td><span class="risk r-high">高·可改文件</span></td></tr>
+  <tr><td><b>general-purpose</b></td><td>多步骤研究、开放式检索</td><td>全套</td><td><span class="risk r-high">高</span></td></tr>
+  <tr><td><b>Explore</b></td><td>只读侦查：大范围搜文件、找结论</td><td>只能读，<b>没有写工具</b></td><td><span class="risk r-low">低·想闯祸都难</span></td></tr>
+  <tr><td><b>Plan</b></td><td>只出实施方案，不动手</td><td>以读为主</td><td><span class="risk r-low">低</span></td></tr>
+  <tr><td><b>claude-code-guide</b></td><td>答 Claude Code / API 用法问题</td><td>读 + 联网查文档</td><td><span class="risk r-mid">中</span></td></tr>
+</table>
+<p class="lead" style="margin-top:10px">派工原则（AGENTS.md §二·6）：主 agent 先评估才派；worker 拿得到写权限，所以任务书里的<b>边界和文件清单必须写死</b>——它被明令禁止"顺手改无关文件"。</p>
+
+<div class="legend">
+  <p><b>诚实声明</b>：标 <span class="badge b-fact">实测</span> 的内容来自你机器上的真实文件（worker.md、settings.json、本会话环境），可当场打开验证；标 <span class="badge b-mech">机制</span> 的为 Claude Code 产品自带行为，以官方文档为准。本页是运行机制说明，不是评审原型；与 <a href="工作台-治理逻辑图.html">治理逻辑图</a>（规矩）配套使用。</p>
+</div>
+
+</div>
+</body>
+</html>
