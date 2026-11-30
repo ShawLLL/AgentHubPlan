@@ -81,7 +81,7 @@
 <header>
   <h1>AgentManageSystem · 治理与判断逻辑图</h1>
   <p><b>用途</b>：展示一个任务进入本工作区后，经过哪些闸门与判断点、规则如何被执行、git 安全带如何兜底。</p>
-  <p><b>覆盖范围</b>：AGENTS.md 全部硬规则 + 2026-11-30 红队讨论产出的新增防线（尚未落盘）。</p>
+  <p><b>覆盖范围</b>：AGENTS.md / CLAUDE.md 全部现行规则（2026-11-30 + 2026-12-01 两轮拍板，均已落盘入库）。</p>
   <p><b>对应文档</b>：AGENTS.md、CLAUDE.md（我的理解 / 开放张力）、00-管理模型/01-规划方法.md</p>
   <p><b>图例</b>：<span class="badge b-rule">现行规则</span> = AGENTS.md 已生效 &nbsp;·&nbsp; <span class="badge b-draft">待拍板</span> = 本次讨论提出、尚未写入规则</p>
 </header>
@@ -124,22 +124,21 @@
     </ol>
   </div>
   <div class="jcard">
-    <span class="tag b-draft">待拍板</span>
-    <h3>触发器 2 · 有人（含我）想改 AGENTS.md</h3>
+    <span class="tag b-rule">现行规则</span>
+    <h3>触发器 2 · 有人（含主 agent）想改 AGENTS.md / CLAUDE.md</h3>
     <ol>
-      <li><b style="color:var(--stop)">禁止直接改规则文件</b></li>
-      <li>只能在对话或 05-规划 提案</li>
-      <li>用户亲自修改</li>
+      <li><b style="color:var(--stop)">规则与画像文件只由主 agent 修改</b></li>
+      <li>且必须在对话中经用户确认后执行</li>
+      <li>子 agent、外部会话不得改，需要变更只能提案</li>
       <li>git 历史留痕，越权可追溯</li>
     </ol>
   </div>
   <div class="jcard">
-    <span class="tag b-rule">现行规则（部分）</span>
+    <span class="tag b-rule">现行规则</span>
     <h3>触发器 3 · 要引用一份 HTML 原型</h3>
     <ol>
-      <li>原型散布 3 处（40-预览 / 10-skill / 20-memory 预览稿）</li>
-      <li><b>先确认哪份是现行</b>：问用户或查规划文件</li>
-      <li>不默认「文件最新 = 现行」</li>
+      <li>现行原型<b>唯一</b>：`40-预览/AI工具栈工作台-总览原型.html`</li>
+      <li>其余原型在 `40-预览/归档/`——可查缺补漏，<b>不作现行事实引用</b></li>
     </ol>
   </div>
   <div class="jcard">
@@ -151,13 +150,31 @@
       <li>涉及 E 盘运行时目录 → 只读，绝不删改</li>
     </ol>
   </div>
+  <div class="jcard">
+    <span class="tag b-rule">现行规则</span>
+    <h3>触发器 5 · 要产出一份文档</h3>
+    <ol>
+      <li>设计类成文文档 → 套五节模板</li>
+      <li>任务级计划 → 走规划骨架（三支柱）</li>
+      <li>会议纪要、讨论记录等<b>记录类 → 自由成文</b>（2026-12-01 豁免）</li>
+    </ol>
+  </div>
+  <div class="jcard">
+    <span class="tag b-rule">现行规则</span>
+    <h3>触发器 6 · 活要不要派给子 agent</h3>
+    <ol>
+      <li>主 agent 先自行评估，<b>不默认走主从</b></li>
+      <li>边界清晰的执行活（改代码、批量检索）→ 可派</li>
+      <li>为派工而派工 = 浪费 token，违规</li>
+    </ol>
+  </div>
 </div>
 
 <!-- ═══════════ git 泳道 ═══════════ -->
 <h2>③ git 安全带（泳道：与所有流程并行生效）</h2>
 
 <div class="lane">
-  <h3>每个任务的生命周期 <span class="badge b-draft">待拍板</span></h3>
+  <h3>每个任务的生命周期 <span class="badge b-rule">现行规则</span></h3>
   <div class="flow">
     <div class="fstep">开工前 commit<small>锁定基线，写任务名</small></div>
     <div class="fsep">→</div>
@@ -166,11 +183,11 @@
     <div class="fstep">完工后 commit<small>并行覆盖可检测、可回滚</small></div>
   </div>
 
-  <h3 style="margin-top:16px">新文件入库判断链 <span class="badge b-draft">待拍板</span></h3>
+  <h3 style="margin-top:16px">新文件入库判断链 <span class="badge b-rule">现行规则</span></h3>
   <div class="flow">
     <div class="fstep">新文件要入库</div>
     <div class="fsep">→</div>
-    <div class="fstep hold">命中 .gitignore？<small>引入-记忆数据/ · *.local.json · .obsidian/ · .superdesign/ · _待删-*</small></div>
+    <div class="fstep hold">命中 .gitignore？<small>引入-记忆数据/ · *.local.json · .obsidian/ · .superdesign/ · _待删-*/</small></div>
     <div class="fsep">→</div>
     <div class="fstep block">是 → 不入库<small>运行时快照与本地配置永不进历史</small></div>
     <div class="fsep" style="color:var(--ok)">否 ↓</div>
@@ -181,7 +198,7 @@
     <div class="fstep pass">入库 ✓</div>
   </div>
 
-  <h3 style="margin-top:16px">远程推送闸门 <span class="badge b-draft">待拍板</span></h3>
+  <h3 style="margin-top:16px">远程推送闸门 <span class="badge b-rule">现行规则</span></h3>
   <div class="flow">
     <div class="fstep">仓库默认无 remote<small>数据不出本机</small></div>
     <div class="fsep">→</div>
@@ -204,7 +221,7 @@
 <p style="text-align:center;color:#5b6472;font-size:12px">闸门只在「草案 → 已拍板」处：拍板是唯一的人工关卡，其余状态由执行结果自然推进。</p>
 
 <div class="legend">
-  <p><b>诚实声明</b>：图中标 <span class="badge b-draft">待拍板</span> 的部分（git 安全带、规则文件保护、模板豁免、01-规划方法的状态处理）来自 2026-11-30 红队讨论，<b>尚未写入任何规则文件</b>，在你拍板前不生效。标 <span class="badge b-rule">现行规则</span> 的部分以 AGENTS.md / CLAUDE.md 现文为准。</p>
+  <p><b>诚实声明</b>：图中全部流程均为现行规则（2026-11-30 建仓 + 2026-12-01 目录重整，两次拍板已落盘 AGENTS.md / CLAUDE.md 并提交 git：<code>a1012b9 → 00f1824</code>）。图例 <span class="badge b-rule">现行规则</span> = 已生效；<span class="badge b-draft">待拍板</span> = 提出未生效（当前图内已无此类条目，图例保留供后续使用）。</p>
 </div>
 
 </div>
