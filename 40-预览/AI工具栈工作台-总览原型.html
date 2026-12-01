@@ -52,7 +52,7 @@
     margin: 0;
     background: var(--canvas);
     color: var(--ink);
-    font: 14px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font: 14.5px/1.55 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -82,12 +82,9 @@
 
   .app {
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr);
     flex: 1;
     min-height: 0;
-    zoom: 1.15;                    /* 整体等比放大，消除宽屏留白感 */
-    width: calc(100% / 1.15);      /* 抵消 zoom 的横向溢出，渲染宽度仍为满屏 */
-    margin: 0 auto;
   }
 
   /* 侧栏 */
@@ -181,7 +178,7 @@
   body.theme-dark .swatch.on { outline-color: #8CE99A; }
 
   /* 主工作区 */
-  .main { padding: 20px 26px 32px; max-width: 1840px; width: 100%; }
+  .main { padding: 22px 30px 34px; max-width: 1560px; width: 100%; }
   .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .search-wrap { flex: 1; min-width: 240px; max-width: 460px; }
   .search-input { width: 100%; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--soft-border); background: #FFFFFF; outline: none; }
@@ -203,11 +200,11 @@
   .btn-danger { color: #C92A2A; border-color: #FFC9C9; }
 
   /* 总览 KPI */
-  .bento-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .bento-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
   .kpi-card {
     border: 1.5px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px 18px;
+    padding: 18px 20px;
     box-shadow: var(--shadow);
     cursor: pointer;
     transition: transform .12s;
@@ -222,19 +219,19 @@
   .kpi-card.blue { background: var(--blue); }
   .kpi-card.pink { background: var(--pink); }
   .kpi-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .78; display: flex; justify-content: space-between; }
-  .kpi-num { font-size: 34px; font-weight: 850; line-height: 1.1; margin: 8px 0 6px; letter-spacing: -0.02em; }
+  .kpi-num { font-size: 38px; font-weight: 850; line-height: 1.1; margin: 8px 0 6px; letter-spacing: -0.02em; }
   .kpi-num small { font-size: 14px; font-weight: 700; margin-left: 4px; }
   .kpi-foot { font-size: 12px; opacity: .88; font-weight: 500; }
 
-  .bento-mid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 14px; margin-bottom: 16px; }
-  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .bento-mid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 16px; margin-bottom: 18px; }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
   .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
-  .card-title { font-size: 16px; font-weight: 800; margin: 0; }
-  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .card-title { font-size: 17px; font-weight: 800; margin: 0; }
+  .card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-  .matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .matrix-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .matrix-table th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 700; padding: 0 8px 10px; border-bottom: 1px solid var(--soft-border); }
-  .matrix-table td { padding: 11px 8px; border-bottom: 1px solid #F0EEE8; vertical-align: middle; }
+  .matrix-table td { padding: 12px 10px; border-bottom: 1px solid #F0EEE8; vertical-align: middle; }
   .matrix-table tr:last-child td { border-bottom: 0; }
   .matrix-table tr:hover td { background: #FAF8F3; }
   .proj-name { font-weight: 750; }
@@ -247,19 +244,19 @@
   .link-btn:hover { border-color: var(--border); background: #FAF8F3; }
 
   .action-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-  .quick-act { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--soft-border); background: #FAF8F3; font-weight: 650; font-size: 13px; text-align: left; }
+  .quick-act { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--soft-border); background: #FAF8F3; font-weight: 650; font-size: 13.5px; text-align: left; }
   .quick-act:hover { border-color: var(--border); background: #FFF9DB; }
-  .feed-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F0EEE8; font-size: 12.5px; }
+  .feed-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid #F0EEE8; font-size: 13px; }
   .feed-item:last-child { border-bottom: 0; }
   .feed-tag { font-size: 10.5px; font-weight: 750; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; margin-top: 1px; }
   .feed-tag.agent { background: var(--blue); }
   .feed-tag.skill { background: var(--yellow); }
   .feed-tag.mem { background: var(--green); }
 
-  .bento-bot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .mini-card { background: #FFFFFF; border: 1.5px solid var(--soft-border); border-radius: var(--radius); padding: 14px 16px; }
-  .mini-card h4 { margin: 0 0 6px; font-size: 13.5px; display: flex; justify-content: space-between; }
-  .mini-card p { margin: 0; font-size: 12px; color: var(--muted); }
+  .bento-bot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .mini-card { background: #FFFFFF; border: 1.5px solid var(--soft-border); border-radius: var(--radius); padding: 16px 18px; }
+  .mini-card h4 { margin: 0 0 6px; font-size: 14.5px; display: flex; justify-content: space-between; }
+  .mini-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
 
   /* ====== 通用极简两栏工作区（Memory / Skill / Agent 共用） ====== */
   .filter-bar {
@@ -289,8 +286,8 @@
 
   .split-layout {
     display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 16px;
     align-items: start;
   }
   .list-panel {
@@ -309,7 +306,7 @@
   }
   .list-scroll { max-height: 620px; overflow-y: auto; }
   .list-item {
-    padding: 13px 16px;
+    padding: 14px 18px;
     border-bottom: 1px solid #F0EEE8;
     cursor: pointer;
     transition: background .1s;
@@ -331,7 +328,7 @@
     padding-left: 12px;
   }
   .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 750; margin-bottom: 3px; }
-  .item-desc { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item-desc { font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .item-tags { margin-top: 7px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
   .mini-pill { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; background: #F1F3F2; font-weight: 600; }
   .mini-pill.g { background: #D3F9D8; color: #1B5E20; }
