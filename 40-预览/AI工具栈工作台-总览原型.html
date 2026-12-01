@@ -85,6 +85,9 @@
     grid-template-columns: 230px minmax(0, 1fr);
     flex: 1;
     min-height: 0;
+    zoom: 1.15;                    /* 整体等比放大，消除宽屏留白感 */
+    width: calc(100% / 1.15);      /* 抵消 zoom 的横向溢出，渲染宽度仍为满屏 */
+    margin: 0 auto;
   }
 
   /* 侧栏 */
@@ -178,7 +181,7 @@
   body.theme-dark .swatch.on { outline-color: #8CE99A; }
 
   /* 主工作区 */
-  .main { padding: 20px 26px 32px; max-width: 1380px; width: 100%; }
+  .main { padding: 20px 26px 32px; max-width: 1840px; width: 100%; }
   .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .search-wrap { flex: 1; min-width: 240px; max-width: 460px; }
   .search-input { width: 100%; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--soft-border); background: #FFFFFF; outline: none; }
