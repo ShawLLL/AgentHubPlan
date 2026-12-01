@@ -40,7 +40,7 @@ Claude Code / Codex 侧在用的三类工具：
 | Agent Studio 方案文档 | `30-agent/`（01-功能产品文档等；mockup 已归档至 `40-预览/归档/`，2026-12-01 起） |
 
 - **只在本工作区改文档**，外部同源目录不再作为修改对象。
-- **代码与运行时数据不在本工作区真相源范围**：`E:\claudeProjects\my-project\Memory Project\`（记忆系统代码）、`E:\claudeMemory\`（运行时数据根）、`E:\claudeProjects\agent-studio\`（Agent Studio 代码）**必须保留**，删掉会中断在运行的系统。
+- **代码与运行时数据不在本工作区真相源范围**：`E:\claudeProjects\my-project\Memory Project\`（记忆系统代码）、`E:\claudeMemory\`（运行时数据根）**必须保留**，删掉会中断在运行的系统。（`E:\claudeProjects\agent-studio\` 初版代码已于 2026-12-01 经用户拍板移入回收站，Agent Studio 方案文档仍以 `30-agent/` 为真相源）
 - 引入原文**内容不改**，只做路径修正与凭据脱敏；新决策写本工作区自产文档。**例外**：`20-memory/01-记忆系统方案/` 是工作区的方案层，随讨论更新（2026-11-26 起）。
 - 完整归属表、删除前检查清单见 [真相源与迁移声明](00-管理模型/03-真相源与迁移声明.md)。
 
