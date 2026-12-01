@@ -227,6 +227,7 @@
   <tr><td><b>Explore</b></td><td>只读侦查：大范围搜文件、找结论</td><td>只能读，<b>没有写工具</b></td><td><span class="risk r-low">低·想闯祸都难</span></td></tr>
   <tr><td><b>Plan</b></td><td>只出实施方案，不动手</td><td>以读为主</td><td><span class="risk r-low">低</span></td></tr>
   <tr><td><b>claude-code-guide</b></td><td>答 Claude Code / API 用法问题</td><td>读 + 联网查文档</td><td><span class="risk r-mid">中</span></td></tr>
+  <tr><td><b>跨厂商虚拟子 agent</b><br><span style="color:#5b6472;font-size:11px">派工器拉起，非 .md 定义</span></td><td>大活 + 跨厂商（查[派工决策表](../../AGENTS.md)）；脑来自 model-dict 字典（minimax-m25 / minimax-m3 / ark-deepseek），任务书走 stdin，工具白名单派工时显式授权，迭代用 --resume</td><td>按次授权，默认只读</td><td><span class="risk r-mid">中·白名单闸门</span></td></tr>
 </table>
 <p class="lead" style="margin-top:10px">派工原则（AGENTS.md §二·6）：主 agent 先评估才派；worker 拿得到写权限，所以任务书里的<b>边界和文件清单必须写死</b>——它被明令禁止"顺手改无关文件"。</p>
 

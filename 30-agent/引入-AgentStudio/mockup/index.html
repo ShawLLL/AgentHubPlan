@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Agent Studio — 静态模拟</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#151b23; --panel2:#1b222c; --panel3:#222a36;
+  --border:#2a3340; --border2:#394455;
+  --fg:#e6edf3; --muted:#8b949e; --dim:#6e7781;
+  --accent:#4c9aff; --accent-dim:#1f3a63;
+  --ok:#3fb950; --warn:#d29922; --err:#f85149;
+  --violet:#a371f7; --cyan:#39c5cf; --amber:#e3b341; --green:#56d364; --pink:#f778ba;
+  --r:8px; --mono:ui-monospace,SFMono-Regular,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2d3745;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- top bar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:14px;padding:0 16px;height:52px;flex:0 0 52px;
+  background:var(--panel);border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;letter-spacing:.2px}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--violet))}
+.mock-badge{
+  font-size:11px;padding:2px 8px;border-radius:20px;
+  background:rgba(210,153,34,.14);color:var(--warn);border:1px solid rgba(210,153,34,.35);
+  font-weight:600;white-space:nowrap;
+}
+.topbar .spacer{flex:1}
+.scan-roots{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.scan-roots code{background:var(--panel3);padding:2px 7px;border-radius:5px;font-family:var(--mono);color:var(--fg);font-size:11.5px}
+.btn{
+  background:var(--panel3);border:1px solid var(--border2);border-radius:6px;padding:5px 11px;
+  cursor:pointer;font-size:12.5px;transition:.12s;white-space:nowrap;
+}
+.btn:hover{background:#2c3644;border-color:#4a5768}
+.btn.primary{background:var(--accent-dim);border-color:#2f5c9e;color:#cfe4ff}
+.btn.primary:hover{background:#26508c}
+.btn.ghost{background:transparent}
+.btn.danger{color:#ffb4ae;border-color:#5c2b28;background:#2d1615}
+.btn.danger:hover{background:#3d1c1a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- topology strip ---------- */
+.topo{
+  flex:0 0 auto;padding:12px 16px;background:linear-gradient(180deg,#131922,#111620);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;overflow-x:auto;
+}
+.topo-title{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.topo-flow{display:flex;align-items:center;gap:10px;min-width:0}
+.node{
+  border:1px solid var(--border2);border-radius:var(--r);padding:7px 12px;background:var(--panel2);
+  display:flex;align-items:center;gap:9px;white-space:nowrap;
+}
+.node.lead{border-color:#3b5f92;background:linear-gradient(180deg,#1b2a41,#16202f)}
+.node.cur{border-color:#3b5f92;background:#182231}
+.node.cur .nm::after{content:" ●";color:var(--accent);font-size:9px;vertical-align:middle}
+.node .role{font-size:10.5px;color:var(--dim);letter-spacing:.5px}
+.node .nm{font-weight:600;font-size:13px}
+.node .ep{font-size:10.5px;color:var(--dim);font-family:var(--mono)}
+.arrow{color:var(--dim);font-size:17px;flex:0 0 auto}
+.topo .empty{font-size:12.5px;color:var(--dim)}
+
+/* ---------- layout ---------- */
+.layout{flex:1;display:grid;grid-template-columns:250px 320px minmax(0,1fr);min-height:0}
+.col{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.col.scopes{background:var(--panel);border-right:1px solid var(--border)}
+.col.agents{background:var(--panel);border-right:1px solid var(--border)}
+.col.editor{background:var(--bg)}
+.col-head{
+  flex:0 0 auto;padding:11px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.col-head h2{margin:0;font-size:12px;font-weight:650;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.col-head .count{font-size:11px;color:var(--dim);background:var(--panel3);padding:1px 7px;border-radius:10px}
+.col-body{flex:1;overflow-y:auto;padding:10px}
+
+/* ---------- scope list ---------- */
+.scope{
+  padding:9px 11px;border-radius:var(--r);cursor:pointer;border:1px solid transparent;margin-bottom:3px;
+  transition:.12s;
+}
+.scope:hover{background:var(--panel2)}
+.scope.active{background:var(--accent-dim);border-color:#2f5c9e}
+.scope-top{display:flex;align-items:center;gap:7px}
+.scope-name{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope-tag{font-size:9.5px;padding:1px 5px;border-radius:4px;background:var(--panel3);color:var(--dim);flex:0 0 auto}
+.scope-meta{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--dim);font-family:var(--mono)}
+.group-label{
+  font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;
+  padding:12px 11px 5px;font-weight:600;
+}
+
+/* ---------- model badge ---------- */
+.mbadge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;font-family:var(--mono);
+  padding:1.5px 7px;border-radius:5px;border:1px solid;white-space:nowrap;
+}
+.mbadge .swatch{width:6px;height:6px;border-radius:2px}
+.t-violet{color:var(--violet);border-color:rgba(163,113,247,.35);background:rgba(163,113,247,.10)}
+.t-violet .swatch{background:var(--violet)}
+.t-cyan{color:var(--cyan);border-color:rgba(57,197,207,.35);background:rgba(57,197,207,.10)}
+.t-cyan .swatch{background:var(--cyan)}
+.t-amber{color:var(--amber);border-color:rgba(227,179,65,.35);background:rgba(227,179,65,.10)}
+.t-amber .swatch{background:var(--amber)}
+.t-green{color:var(--green);border-color:rgba(86,211,100,.35);background:rgba(86,211,100,.10)}
+.t-green .swatch{background:var(--green)}
+.t-gray{color:var(--muted);border-color:var(--border2);background:var(--panel3)}
+.t-gray .swatch{background:var(--dim)}
+
+/* ---------- agent cards ---------- */
+.acard{
+  border:1px solid var(--border);border-radius:var(--r);padding:10px 11px;margin-bottom:7px;
+  cursor:pointer;background:var(--panel2);transition:.12s;position:relative;
+}
+.acard:hover{border-color:var(--border2);background:var(--panel3)}
+.acard.active{border-color:#3b5f92;background:#182231}
+.acard-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.acard-name{font-weight:650;font-size:13.5px;font-family:var(--mono)}
+.acard .acts{margin-left:auto;display:flex;gap:4px;opacity:0;transition:.12s}
+.acard:hover .acts{opacity:1}
+.icon-btn{
+  background:transparent;border:1px solid var(--border2);border-radius:5px;width:22px;height:22px;
+  cursor:pointer;font-size:11px;line-height:1;display:grid;place-items:center;color:var(--muted);padding:0;
+}
+.icon-btn:hover{background:var(--panel);color:var(--fg)}
+.acard-desc{
+  font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:7px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.acard-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{
+  font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--panel3);color:var(--dim);
+  border:1px solid var(--border);font-family:var(--mono);
+}
+.warn-strip{
+  display:flex;align-items:center;gap:6px;font-size:11px;color:var(--warn);
+  background:rgba(210,153,34,.10);border:1px solid rgba(210,153,34,.3);
+  border-radius:6px;padding:5px 8px;margin-bottom:9px;
+}
+.warn-strip .x{margin-left:auto;cursor:pointer;color:var(--dim)}
+
+/* ---------- editor ---------- */
+.editor-body{flex:1;overflow-y:auto;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.pane{min-width:0}
+.pane h3{
+  margin:0 0 10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:8px;
+}
+.pane h3 .spacer{flex:1}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px;font-weight:550}
+.field label .hint{color:var(--dim);font-weight:400;font-size:10.5px;margin-left:5px}
+.input,textarea.input,select.input{
+  width:100%;background:var(--panel2);border:1px solid var(--border2);border-radius:6px;
+  padding:7px 9px;outline:none;transition:.12s;font-size:13px;
+}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(76,154,255,.13)}
+textarea.input{resize:vertical;line-height:1.55}
+select.input{cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.toolgrid{display:flex;flex-wrap:wrap;gap:5px}
+.tchip{
+  font-size:11.5px;padding:3px 9px;border-radius:5px;border:1px solid var(--border2);
+  background:var(--panel2);cursor:pointer;user-select:none;transition:.12s;font-family:var(--mono);
+}
+.tchip:hover{border-color:#4a5768}
+.tchip.on{background:var(--accent-dim);border-color:#3b5f92;color:#cfe4ff}
+.preview{
+  background:#0a0e14;border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;
+  font-family:var(--mono);font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  color:#c9d1d9;min-height:220px;max-height:calc(100vh - 230px);overflow:auto;
+}
+.preview .k{color:#79c0ff}.preview .v{color:#a5d6ff}.preview .c{color:var(--dim)}
+.pv-actions{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.issues{margin-top:12px}
+.issue{
+  display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:7px 10px;border-radius:6px;margin-bottom:5px;line-height:1.5;
+}
+.issue.err{background:rgba(248,81,73,.09);border:1px solid rgba(248,81,73,.3);color:#ffb4ae}
+.issue.warn{background:rgba(210,153,34,.09);border:1px solid rgba(210,153,34,.3);color:#e3b341}
+.issue.ok{background:rgba(63,185,80,.09);border:1px solid rgba(63,185,80,.3);color:#7ee787}
+.issue .ic{flex:0 0 auto;font-weight:700}
+.footer-bar{
+  flex:0 0 auto;border-top:1px solid var(--border);background:var(--panel);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;
+}
+.footer-bar .status{font-size:12px;color:var(--muted)}
+.footer-bar .spacer{flex:1}
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--panel3);border:1px solid var(--border2);border-radius:8px;padding:10px 18px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:99;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast b{color:var(--accent)}
+.empty-state{padding:36px 18px;text-align:center;color:var(--dim);font-size:12.5px;line-height:1.7}
+.kbd{font-family:var(--mono);font-size:10.5px;background:var(--panel3);border:1px solid var(--border2);border-radius:4px;padding:1px 5px;color:var(--muted)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1500px){
+  .editor-body{grid-template-columns:minmax(0,1fr)}
+  .preview{max-height:420px}
+}
+@media (max-width:1100px){
+  .layout{grid-template-columns:200px 260px minmax(0,1fr)}
+  .editor-body{padding:13px}
+}
+@media (max-width:860px){
+  .layout{grid-template-columns:168px 210px minmax(0,1fr)}
+  .col-head{padding:9px 10px}
+  .col-body{padding:7px}
+  .scope{padding:7px 9px}
+  .scope-meta{font-size:10px}
+  .node .ep{display:none}
+}
+@media (max-width:680px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  .col.scopes{border-right:none;border-bottom:1px solid var(--border);max-height:190px}
+  .col.agents{border-right:none;border-bottom:1px solid var(--border);max-height:240px}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="dot"></span>Agent Studio</div>
+  <span class="mock-badge">静态模拟 · 数据为演示</span>
+  <div class="spacer"></div>
+  <div class="scan-roots">
+    扫描根目录 <code>E:\claudeProjects</code>
+    <button class="btn ghost" onclick="toast('模拟：重新扫描 8 个作用域')">重新扫描</button>
+  </div>
+  <button class="btn" onclick="openSettings()">全局设置</button>
+</div>
+
+<div class="topo" id="topo"></div>
+
+<div class="layout">
+  <!-- ============ 左：作用域 ============ -->
+  <aside class="col scopes">
+    <div class="col-head"><h2>作用域</h2><span class="count" id="scopeCount"></span></div>
+    <div class="col-body" id="scopeList"></div>
+  </aside>
+
+  <!-- ============ 中：Agent 列表 ============ -->
+  <section class="col agents">
+    <div class="col-head">
+      <h2>子 Agent</h2><span class="count" id="agentCount"></span>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn primary" onclick="newAgent()">+ 新建</button>
+    </div>
+    <div class="col-body" id="agentList"></div>
+  </section>
+
+  <!-- ============ 右：编辑器 ============ -->
+  <section class="col editor">
+    <div class="col-head">
+      <h2 id="editorTitle">编辑器</h2>
+      <div class="spacer" style="flex:1"></div>
+      <button class="btn ghost" onclick="validateNow()">校验</button>
+      <button class="btn" onclick="copyAgent()">复制</button>
+      <button class="btn danger" onclick="delAgent()">删除</button>
+      <button class="btn primary" onclick="saveAgent()">保存</button>
+    </div>
+    <div class="editor-body">
+      <div class="pane" id="formPane"></div>
+      <div class="pane">
+        <h3>生成结果预览 <span class="spacer"></span>
+          <span style="font-size:10.5px;text-transform:none;letter-spacing:0;color:var(--dim)">写盘后 Claude Code 热加载，几秒内生效</span>
+        </h3>
+        <div class="pv-actions">
+          <button class="btn ghost" onclick="copyPreview()">复制 .md</button>
+          <span style="font-size:11px;color:var(--dim);font-family:var(--mono)" id="pvPath"></span>
+        </div>
+        <div class="preview" id="preview"></div>
+        <div class="issues" id="issues"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="footer-bar">
+  <span class="status" id="status">模拟模式 · 不会写入任何真实文件</span>
+  <div class="spacer"></div>
+  <span style="font-size:11.5px;color:var(--dim)">
+    字段遵循官方 frontmatter · 未知字段原样保留
+  </span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================ 演示数据 */
+const MODEL_TONE = {
+  'kimi-k3.1-pro':'violet', 'glm-5.3-flash':'cyan', 'kimi-k3':'violet',
+  'deepseek-v4-flash':'amber', 'deepseek-v4.1-flash':'amber', 'glm-5.2':'cyan',
+};
+const MODEL_ENDPOINT = {
+  'kimi-k3.1-pro':'ark /api/plan', 'glm-5.3-flash':'ark /api/plan',
+  'kimi-k3':'ark /api/coding', 'deepseek-v4-flash':'ark /api/coding',
+  'deepseek-v4.1-flash':'ark /api/coding', 'glm-5.2':'ark /api/coding',
+};
+const ALL_MODELS = Object.keys(MODEL_TONE);
+
+const AGENT_WORKER = {
+  name:'worker', model:'glm-5.3-flash', tools:['Read','Grep','Glob','Edit','Write','Bash'],
+  permissionMode:'', maxTurns:null, autoCompactWindow:200000, effort:'', skills:[],
+  background:null, omitClaudeMd:null, isolation:'', memory:'', initialPrompt:'',
+  description:'执行型子 agent。用于落地边界清晰的具体编码任务——改代码、加功能、写测试、跑测试并修到通过。主 agent 负责拆解、派工和验收，worker 只负责在给定范围内做完并回报。',
+  body:`你是执行型子 agent（worker），由主 agent 派工，在你自己的上下文里独立干活。
+
+## 你的角色
+
+- 只做主 agent 明确交给你的**那一个**任务。不自行扩大范围，不顺手改无关文件。
+- 你看不到主 agent 的对话历史。主 agent 会把背景、目标、边界、相关文件路径写在委派消息里。**缺少关键信息时先问，不要猜**。
+
+## 回报格式
+
+- 做了什么：<1-3 句>
+- 改了哪些文件：<路径列表>
+- 验证方式与结果：<命令> → <关键输出>
+- 遗留问题：<没有就写"无">`,
+  extra:{}
+};
+
+const AGENT_REVIEWER = {
+  name:'reviewer', model:'deepseek-v4-flash', tools:['Read','Grep','Glob','Bash'],
+  permissionMode:'', maxTurns:null, autoCompactWindow:null, effort:'', skills:[],
+  background:null, omitClaudeMd:null, isolation:'', memory:'', initialPrompt:'',
+  description:'只读审查子 agent。用于在实现完成后独立复核改动——逻辑漏洞、边界条件、与项目既有约定是否冲突。不改任何文件，只输出问题清单。Use after implementation to sanity-check the diff.',
+  body:`你是审查子 agent。只读，不改文件。
+
+1. 先看 git diff，只关注本次改动。
+2. 按严重程度分组输出：阻断 / 建议 / 可忽略。
+3. 每条给出文件路径 + 行号 + 一句话原因。
+
+不要重述代码，不要提"可以考虑重构"这类泛泛建议。`,
+  extra:{}
+};
+
+const AGENT_DOCS = {
+  name:'doc-writer', model:'glm-5.2', tools:['Read','Grep','Glob','Write'],
+  permissionMode:'', maxTurns:null, autoCompactWindow:null, effort:'', skills:[],
+  background:null, omitClaudeMd:null, isolation:'', memory:'', initialPrompt:'',
+  description:'文档撰写子 agent。用于把已实现的功能翻译成 README / 使用说明 / 阶段笔记。产出面向人读的文档，不改业务代码。',
+  body:`你是文档撰写子 agent。
+
+- 只写文档，不改业务代码。
+- 每个功能点配一个可复制的最小示例。
+- 不确定的行为标注"待确认"，不要编造。`,
+  extra:{}
+};
+
+const SCOPES = [
+  { id:'global', kind:'global', label:'全局', sub:'所有项目可用',
+    agentsDir:'C:\\Users\\15402\\.claude\\agents', mainModel:'glm-5.3-flash',
+    baseUrl:'ark.cn-beijing.volces.com/api/plan', real:true,
+    agents:[ AGENT_WORKER, AGENT_REVIEWER ] },
+
+  { id:'p-memory', kind:'project', group:'E:\\claudeProjects\\my-project', label:'Memory Project',
+    sub:'my-project\\Memory Project', agentsDir:'…\\Memory Project\\.claude\\agents',
+    mainModel:'kimi-k3.1-pro', baseUrl:'ark.cn-beijing.volces.com/api/plan', real:true,
+    agents:[ AGENT_DOCS ] },
+
+  { id:'p-app', kind:'project', group:'E:\\claudeProjects\\my-project', label:'AppProject',
+    sub:'my-project\\AppProject', agentsDir:'…\\AppProject\\.claude\\agents',
+    mainModel:'kimi-k3', baseUrl:'ark.cn-beijing.volces.com/api/coding', real:true, agents:[] },
+
+  { id:'p-da', kind:'project', group:'E:\\claudeProjects\\my-project', label:'DA_Company',
+    sub:'my-project\\DA_Company', agentsDir:'…\\DA_Company\\.claude\\agents',
+    mainModel:'deepseek-v4.1-flash', baseUrl:'ark.cn-beijing.volces.com/api/coding', real:true, agents:[] },
+
+  { id:'p-audit', kind:'project', group:'E:\\claudeProjects\\my-project', label:'AuditReporter',
+    sub:'my-project\\AuditReporter', agentsDir:'…\\AuditReporter\\.claude\\agents',
+    mainModel:'', baseUrl:'', real:false, agents:[] },
+
+  { id:'p-rd', kind:'project', group:'E:\\claudeProjects\\RuYiAdmin', label:'RuYiAdmin',
+    sub:'RuYiAdmin', agentsDir:'…\\RuYiAdmin\\.claude\\agents',
+    mainModel:'deepseek-v4-flash', baseUrl:'ark.cn-beijing.volces.com/api/coding', real:true, agents:[] },
+
+  { id:'p-vault', kind:'project', group:'E:\\claudeProjects\\my-vault', label:'my-vault',
+    sub:'my-vault', agentsDir:'…\\my-vault\\.claude\\agents',
+    mainModel:'glm-5.2', baseUrl:'ark.cn-beijing.volces.com/api/coding', real:true, agents:[] },
+];
+
+const TOOL_OPTIONS = ['Read','Grep','Glob','Edit','Write','Bash','NotebookEdit','WebFetch','WebSearch','Task','SendMessage'];
+const PERM_MODES = ['','default','acceptEdits','auto','dontAsk','plan','manual','bypassPermissions'];
+const ALIAS_MODELS = ['inherit','sonnet','opus','haiku','fable','best','opusplan'];
+
+/* ============================================================ 状态 */
+let state = { scopeId:'global', agentIdx:0, draft:null, issues:[] };
+
+/* ============================================================ 工具 */
+const $ = id => document.getElementById(id);
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function esc(s){ return String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function tone(m){ return 't-'+(MODEL_TONE[m]||'gray'); }
+function mbadge(m, label){
+  if(!m) return '<span class="mbadge t-gray"><span class="swatch"></span>继承主模型</span>';
+  return `<span class="mbadge ${tone(m)}"><span class="swatch"></span>${esc(label||m)}</span>`;
+}
+let toastTimer;
+function toast(msg){
+  const t=$('toast'); t.innerHTML=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function currentScope(){ return SCOPES.find(s=>s.id===state.scopeId); }
+function currentAgent(){ return state.draft; }
+
+/* ============================================================ 渲染：拓扑 */
+function renderTopo(){
+  const sc = currentScope();
+  const lead = sc.mainModel;
+  const kids = sc.agents;                 // 展示作用域下的全部子 agent
+  let html = `<div class="topo-title">拓扑</div><div class="topo-flow">`;
+  html += `<div class="node lead">
+      <div><div class="role">主 AGENT（会话）</div><div class="nm">${esc(sc.kind==='global'?'全局默认':sc.label)}</div></div>
+      ${mbadge(lead)}
+      <div class="ep">${esc(sc.baseUrl.replace('ark.cn-beijing.volces.com','ark'))}</div>
+    </div>`;
+  if(!kids.length){
+    html += `<div class="arrow">→</div><div class="empty">该作用域暂无子 agent —— 点「+ 新建」加一个</div>`;
+  } else {
+    kids.forEach(a=>{
+      const cur = state.draft && state.draft.name===a.name;
+      html += `<div class="arrow">→</div>
+        <div class="node ${cur?'cur':''}">
+          <div><div class="role">子 AGENT</div><div class="nm">${esc(a.name||'未命名')}</div></div>
+          ${mbadge(a.model)}
+          <div class="ep">${esc((a.tools||[]).length+' tools')}</div>
+        </div>`;
+    });
+  }
+  html += `</div>`;
+  $('topo').innerHTML = html;
+}
+
+/* ============================================================ 渲染：作用域列表 */
+function renderScopes(){
+  let html=''; let lastGroup=null;
+  SCOPES.forEach(s=>{
+    if(s.group && s.group!==lastGroup){
+      if(lastGroup!==null) html += '';
+      html += `<div class="group-label">${esc(s.group)}</div>`;
+      lastGroup=s.group;
+    }
+    html += `<div class="scope ${s.id===state.scopeId?'active':''}" onclick="pickScope('${s.id}')">
+      <div class="scope-top">
+        <span class="scope-name">${esc(s.label)}</span>
+        <span class="scope-tag">${s.kind==='global'?'全局':'项目'}</span>
+        <span style="flex:1"></span>
+        <span class="chip">${s.agents.length}</span>
+      </div>
+      <div class="scope-meta">
+        ${s.mainModel?`<span style="color:var(--violet)">◈ ${esc(s.mainModel)}</span>`:'<span style="color:var(--dim)">未配主模型</span>'}
+        ${s.real?'':'<span style="color:var(--dim)">· 无 .claude</span>'}
+      </div>
+    </div>`;
+  });
+  $('scopeList').innerHTML = html;
+  $('scopeCount').textContent = SCOPES.length;
+}
+
+/* ============================================================ 渲染：Agent 列表 */
+function renderAgents(){
+  const sc = currentScope();
+  $('agentCount').textContent = sc.agents.length;
+  if(!sc.agents.length){
+    $('agentList').innerHTML = `<div class="empty-state">这个作用域还没有子 agent<br>点右上角「+ 新建」<br><br>新建后会写进<br><code style="font-family:var(--mono);font-size:11px">${esc(sc.agentsDir)}</code></div>`;
+    return;
+  }
+  let html='';
+  sc.agents.forEach((a,i)=>{
+    const active = state.draft && state.draft.name===a.name;
+    html += `<div class="acard ${active?'active':''}" onclick="pickAgent(${i})">
+      <div class="acard-top">
+        <span class="acard-name">${esc(a.name)}</span>
+        <div class="acts">
+          <button class="icon-btn" title="复制" onclick="event.stopPropagation();copyAgent()">⧉</button>
+          <button class="icon-btn" title="删除" onclick="event.stopPropagation();delAgent()">🗑</button>
+        </div>
+      </div>
+      <div class="acard-desc">${esc(a.description||'（无 description）')}</div>
+      <div class="acard-foot">
+        ${mbadge(a.model)}
+        ${(a.tools||[]).slice(0,4).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}
+        ${(a.tools||[]).length>4?`<span class="chip">+${a.tools.length-4}</span>`:''}
+      </div>
+    </div>`;
+  });
+  $('agentList').innerHTML = html;
+}
+
+/* ============================================================ 渲染：编辑器 */
+function renderEditor(){
+  const a = currentAgent();
+  const title = $('editorTitle');
+  if(!a){ title.textContent='编辑器'; $('formPane').innerHTML=`<div class="empty-state">左侧选一个子 agent，或新建一个</div>`; $('preview').textContent=''; $('issues').innerHTML=''; renderTopo(); return; }
+  title.textContent = `编辑 · ${a.name}`;
+
+  const modelOpts = [
+    `<optgroup label="本机已出现的模型">`,
+      ALL_MODELS.map(m=>`<option value="${m}" ${a.model===m?'selected':''}>${m} — ${esc(MODEL_ENDPOINT[m]||'')}</option>`).join(''),
+    `</optgroup>`,
+    `<optgroup label="官方别名">`,
+      ALIAS_MODELS.map(m=>`<option value="${m}" ${a.model===m?'selected':''}>${m}</option>`).join(''),
+    `</optgroup>`,
+    `<option value="__custom__">自定义模型 id…</option>`,
+  ].join('');
+
+  const knownModels = ALL_MODELS.concat(ALIAS_MODELS);
+  const isCustom = a.model && !knownModels.includes(a.model);
+
+  $('formPane').innerHTML = `
+    ${scopeShadowNotice()}
+    <div class="field">
+      <label>name <span class="hint">唯一标识符，≤256 字符，不能含 ':'</span></label>
+      <input class="input" value="${esc(a.name)}" oninput="upd('name',this.value)">
+    </div>
+    <div class="field">
+      <label>description <span class="hint">主 agent 靠它决定何时派工，必填</span></label>
+      <textarea class="input" rows="3" oninput="upd('description',this.value)">${esc(a.description)}</textarea>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>model <span class="hint">可填任意第三方模型 id</span></label>
+        <select class="input" onchange="upd('model',this.value)">
+          ${isCustom?`<option value="${esc(a.model)}" selected>${esc(a.model)}（自定义）</option>`:''}
+          ${modelOpts}
+        </select>
+      </div>
+      <div class="field">
+        <label>permissionMode</label>
+        <select class="input" onchange="upd('permissionMode',this.value)">
+          ${PERM_MODES.map(m=>`<option value="${m}" ${a.permissionMode===m?'selected':''}>${m||'（继承会话）'}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>tools <span class="hint">留空 = 继承全部工具</span></label>
+      <div class="toolgrid">
+        ${TOOL_OPTIONS.map(t=>`<span class="tchip ${(a.tools||[]).includes(t)?'on':''}" onclick="toggleTool('${t}')">${t}</span>`).join('')}
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>maxTurns <span class="hint">最大轮次，留空不限</span></label>
+        <input class="input" type="number" min="1" value="${a.maxTurns??''}" oninput="upd('maxTurns',this.value?+this.value:null)">
+      </div>
+      <div class="field">
+        <label>autoCompactWindow <span class="hint">≥100000</span></label>
+        <input class="input" type="number" step="10000" value="${a.autoCompactWindow??''}" oninput="upd('autoCompactWindow',this.value?+this.value:null)">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>effort</label>
+        <select class="input" onchange="upd('effort',this.value)">
+          ${['','low','medium','high','xhigh','max'].map(m=>`<option value="${m}" ${a.effort===m?'selected':''}>${m||'（模型默认）'}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>isolation</label>
+        <select class="input" onchange="upd('isolation',this.value)">
+          ${['','worktree'].map(m=>`<option value="${m}" ${a.isolation===m?'selected':''}>${m||'（不隔离）'}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>body <span class="hint">系统提示词</span></label>
+      <textarea class="input" rows="12" style="font-family:var(--mono);font-size:12.5px" oninput="upd('body',this.value)">${esc(a.body)}</textarea>
+    </div>
+  `;
+
+  $('pvPath').textContent = currentScope().agentsDir + '\\\\' + (a.name||'name') + '.md';
+  renderPreview();
+  renderTopo();
+}
+
+function scopeShadowNotice(){
+  const sc = currentScope();
+  if(sc.kind!=='project') return '';
+  const dup = SCOPES.find(s=>s.kind==='global' && s.agents.some(a=>a.name===(currentAgent()||{}).name));
+  if(!dup) return '';
+  return `<div class="warn-strip"><span>⚠</span><span>全局作用域已有同名 agent「${esc(dup.agents.find(a=>a.name===currentAgent().name).name)}」——项目级优先，同名时全局那份会被遮蔽</span></div>`;
+}
+
+/* ============================================================ 预览渲染 */
+function yamlScalar(v){
+  const s=String(v);
+  if(/^[A-Za-z0-9_][A-Za-z0-9 _\-\.,\/()（）·]*$/.test(s) && !s.includes(': ') && !s.includes(' #') && s.trim()===s && s) return s;
+  return JSON.stringify(s);
+}
+function renderPreview(){
+  const a = currentAgent();
+  if(!a){ $('preview').innerHTML=''; return; }
+  const order=['name','description','model','tools','disallowedTools','permissionMode','maxTurns','autoCompactWindow','effort','skills','background','omitClaudeMd','isolation','memory','initialPrompt'];
+  let out='<span class="c">---</span>\n';
+  order.forEach(k=>{
+    if(!(k in a)) return;
+    const v=a[k];
+    if(v===null||v===''||v===[]) return;
+    if(k==='tools'||k==='disallowedTools'||k==='skills') out+=`<span class="k">${k}</span>: <span class="v">${esc(v.join(', '))}</span>\n`;
+    else if(typeof v==='boolean') out+=`<span class="k">${k}</span>: <span class="v">${v}</span>\n`;
+    else out+=`<span class="k">${k}</span>: <span class="v">${esc(yamlScalar(v))}</span>\n`;
+  });
+  Object.entries(a.extra||{}).forEach(([k,v])=>{
+    out+=`<span class="k">${esc(k)}</span>: <span class="v">${esc(typeof v==='object'?JSON.stringify(v):v)}</span>\n`;
+  });
+  out+='<span class="c">---</span>\n\n'+esc(a.body||'').replace(/\n/g,'\n');
+  $('preview').innerHTML=out;
+}
+
+/* ============================================================ 交互 */
+function pickScope(id){
+  state.scopeId=id; state.draft=null; state.issues=[];
+  const sc=currentScope();
+  if(sc.agents.length){ state.draft=clone(sc.agents[0]); }
+  renderScopes(); renderAgents(); renderEditor(); renderIssues();
+}
+function pickAgent(i){
+  state.draft=clone(currentScope().agents[i]); state.issues=[];
+  renderAgents(); renderEditor(); renderIssues();
+}
+function upd(k,v){
+  if(!state.draft) return;
+  state.draft[k]=v;
+  if(k==='name'||k==='model') renderAgents();
+  renderPreview(); renderTopo();
+  $('editorTitle').textContent='编辑 · '+(state.draft.name||'未命名');
+  if(k==='name'){ const p=$('formPane'); renderEditor(); }
+}
+function toggleTool(t){
+  const a=currentAgent(); if(!a) return;
+  a.tools = a.tools||[];
+  a.tools = a.tools.includes(t) ? a.tools.filter(x=>x!==t) : [...a.tools,t];
+  renderEditor();
+}
+function newAgent(){
+  state.draft={ name:'new-agent', description:'', model:'', tools:['Read','Grep','Glob'],
+    disallowedTools:[], permissionMode:'', maxTurns:null, autoCompactWindow:null, effort:'',
+    skills:[], background:null, omitClaudeMd:null, isolation:'', memory:'', initialPrompt:'',
+    body:'你是一个专职子 agent。\n\n## 职责\n- \n\n## 回报格式\n- 做了什么：\n- 验证结果：\n', extra:{} };
+  renderEditor(); renderTopo(); renderIssues();
+  toast('模拟：已创建草稿 <b>new-agent</b>，填好后点「保存」');
+}
+function copyAgent(){
+  const a=currentAgent(); if(!a) return;
+  const c=clone(a); c.name=(a.name||'agent')+'-copy';
+  currentScope().agents.push(c); state.draft=c;
+  renderAgents(); renderEditor();
+  toast('模拟：已复制为 <b>'+esc(c.name)+'</b>');
+}
+function delAgent(){
+  const a=currentAgent(); if(!a) return;
+  if(!confirm('模拟删除「'+a.name+'」？\n真机上会先备份到 data/backups/')) return;
+  const sc=currentScope();
+  sc.agents = sc.agents.filter(x=>x.name!==a.name);
+  state.draft = sc.agents[0] ? clone(sc.agents[0]) : null;
+  renderScopes(); renderAgents(); renderEditor(); renderIssues();
+  toast('模拟：已删除 <b>'+esc(a.name)+'</b>');
+}
+function saveAgent(){
+  const a=currentAgent(); if(!a) return;
+  const rep = validateNow(true);
+  if(rep && rep.errors.length) { toast('模拟：校验未通过，未写入'); return; }
+  const sc=currentScope();
+  const i=sc.agents.findIndex(x=>x.name===a.name);
+  if(i>=0) sc.agents[i]=clone(a); else sc.agents.push(clone(a));
+  renderScopes(); renderAgents();
+  toast('模拟：已写入 <b>'+esc(sc.agentsDir)+'\\\\'+esc(a.name)+'.md</b><br>真机上此刻才会动你的真实配置');
+}
+function validateNow(silent){
+  const a=currentAgent();
+  if(!a){ state.issues=[]; renderIssues(); return {errors:[]}; }
+  const errors=[], warnings=[];
+  if(!a.name.trim()) errors.push('name 不能为空');
+  else {
+    if(a.name.length>256) errors.push('name 超过 256 字符上限');
+    if(a.name.includes(':')) errors.push("name 不能包含 ':'");
+    const dup=currentScope().agents.filter(x=>x.name===a.name).length>1;
+    if(dup) errors.push('同一目录下重名，Claude Code 只会加载其中一个');
+  }
+  if(!a.description.trim()) errors.push('description 不能为空 —— 主 agent 靠它决定何时派工');
+  if(a.model && !ALL_MODELS.includes(a.model) && !ALIAS_MODELS.includes(a.model))
+    warnings.push('模型「'+a.model+'」不在本机任何配置里出现过，确认 id 拼写');
+  if(a.permissionMode && !PERM_MODES.includes(a.permissionMode)) errors.push('permissionMode 不合法');
+  if(a.autoCompactWindow && a.autoCompactWindow<100000) errors.push('autoCompactWindow 必须 ≥ 100000');
+  if(!a.body.trim()) warnings.push('body 为空 —— 系统提示词是空的');
+  const est=Math.floor((a.description||'').length/2);
+  if(est>500) warnings.push('description 约 '+est+' token，偏长');
+  state.issues=[...errors.map(e=>({t:'err',m:e})),...warnings.map(w=>({t:'warn',m:w}))];
+  if(!errors.length && !warnings.length) state.issues=[{t:'ok',m:'全部检查通过'}];
+  renderIssues();
+  if(!silent) toast(errors.length?'模拟：发现 '+errors.length+' 个错误':(warnings.length?'模拟：'+warnings.length+' 个警告':'模拟：校验通过'));
+  return {errors, warnings};
+}
+function renderIssues(){
+  const box=$('issues');
+  if(!state.issues.length){ box.innerHTML=''; return; }
+  box.innerHTML = state.issues.map(i=>`<div class="issue ${i.t}"><span class="ic">${i.t==='err'?'✕':i.t==='warn'?'!':'✓'}</span><span>${esc(i.m)}</span></div>`).join('');
+}
+function copyPreview(){
+  const a=currentAgent(); if(!a) return;
+  navigator.clipboard?.writeText('（模拟）已复制 .md 全文');
+  toast('模拟：已复制生成的 .md');
+}
+
+/* ============================================================ 全局设置弹窗 */
+function openSettings(){
+  const rows = [
+    ['ANTHROPIC_MODEL','会话主模型', ALL_MODELS],
+    ['ANTHROPIC_DEFAULT_OPUS_MODEL','opus 别名 → 模型', ALL_MODELS],
+    ['ANTHROPIC_DEFAULT_SONNET_MODEL','sonnet 别名 → 模型', ALL_MODELS],
+    ['ANTHROPIC_DEFAULT_HAIKU_MODEL','haiku 别名 → 模型（也是后台功能用的模型）', ALL_MODELS],
+    ['ANTHROPIC_DEFAULT_FABLE_MODEL','fable 别名 → 模型', ALL_MODELS],
+    ['CLAUDE_CODE_AUTO_COMPACT_WINDOW','自动压缩窗口（token）', null],
+    ['CLAUDE_CODE_SUBAGENT_MODEL','子 agent 默认模型（会覆盖 frontmatter，留空=不设）', ALL_MODELS],
+    ['CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS','启用 agent teams（1/0）', null],
+  ];
+  const cur = {
+    ANTHROPIC_MODEL:'glm-5.3-flash',
+    ANTHROPIC_DEFAULT_OPUS_MODEL:'kimi-k3.1-pro',
+    ANTHROPIC_DEFAULT_SONNET_MODEL:'kimi-k3.1-pro',
+    ANTHROPIC_DEFAULT_HAIKU_MODEL:'glm-5.3-flash',
+    ANTHROPIC_DEFAULT_FABLE_MODEL:'kimi-k3.1-pro',
+    CLAUDE_CODE_AUTO_COMPACT_WINDOW:'1000000',
+    CLAUDE_CODE_SUBAGENT_MODEL:'',
+    CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:'',
+  };
+  let html=`<div class="pane" style="grid-column:1/-1">
+    <h3>~/.claude/settings.json · env</h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6">
+      这里只暴露<strong style="color:var(--fg)">可安全编辑</strong>的 env 键。
+      <code style="font-family:var(--mono);font-size:11px;background:var(--panel3);padding:1px 5px;border-radius:4px">ANTHROPIC_AUTH_TOKEN</code>
+      只显示脱敏（<code style="font-family:var(--mono);font-size:11px">ark-****cc39b</code>），不进入浏览器。
+    </div>`;
+  rows.forEach(([k,label,opts])=>{
+    html+=`<div class="field">
+      <label>${k} <span class="hint">${esc(label)}</span></label>
+      ${opts
+        ? `<select class="input">${['','inherit','sonnet','opus','haiku','fable'].concat(opts).map(o=>`<option ${cur[k]===o?'selected':''}>${o||'（不设置）'}</option>`).join('')}</select>`
+        : `<input class="input" value="${esc(cur[k])}" placeholder="（不设置）">`}
+    </div>`;
+  });
+  html+=`<div style="margin-top:6px"><button class="btn primary" onclick="toast('模拟：已保存 settings.json（真机：先备份再原子替换）');closeSettings()">保存</button>
+        <button class="btn ghost" onclick="closeSettings()">取消</button></div></div>`;
+  const modal=document.createElement('div');
+  modal.id='settingsModal';
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:50;display:grid;place-items:center;padding:30px';
+  modal.innerHTML=`<div style="background:var(--panel);border:1px solid var(--border2);border-radius:12px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:22px">${html}</div>`;
+  modal.onclick=e=>{ if(e.target===modal) modal.remove(); };
+  document.body.appendChild(modal);
+}
+function closeSettings(){ document.getElementById('settingsModal')?.remove(); }
+
+/* ============================================================ 启动 */
+pickScope('global');
+</script>
+</body>
+</html>

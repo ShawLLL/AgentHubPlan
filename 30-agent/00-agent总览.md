@@ -1,7 +1,8 @@
 # agent 总览
 
-> agent 类工具在本工作区的台账。**agent 类 = 多 agent 配置与管理系统**，当前本机唯一的实现载体是 **Agent Studio**。
+> agent 类工具在本工作区的台账。**agent 类 = 多 agent 配置与管理系统**。
 > 层级：L1 · agent ｜ 状态：**草案**
+> **2026-12-01 口径更新**：现行在用的子 agent 体系 = Claude Code 原生 subagent（自定义 `worker`）+ 多厂商派工器（`04-派工器.py` + model-dict 字典，见 10/11 号文档）；Agent Studio 初版代码经用户拍板移入回收站删除，其方案文档与 mockup 留档本目录。
 
 ---
 
@@ -25,11 +26,11 @@ L0 管理模型（跨工具：总览 / 规划方法 / 共用约定 / 真相源�
 | # | 结论 | 依据 |
 |---|---|---|
 | 1 | agent 类在本机的实现载体是 Agent Studio，唯一 | 全盘扫描后未见第二个 agent 管理工具 |
-| 2 | Agent Studio 当前是「**完整后端 + 空白前端 + 完整 mockup**」状态 | 实读 `E:\claudeProjects\agent-studio\` 目录：4 个文件，无 `src/`、无 `dist/` |
+| 2 | Agent Studio 初版是「**完整后端 + 空白前端 + 完整 mockup**」状态 | 实读 `E:\claudeProjects\agent-studio\` 目录：4 个文件，无 `src/`、无 `dist/`。**→ 该代码已于 2026-12-01 经用户拍板移入回收站删除** |
 | 3 | 其设计文档在本工作区补齐 | 本文档 + `01-AgentStudio功能产品文档.md` |
 | 4 | 当前实现聚焦 Claude Code；未来可能扩展 Codex、Kimi 等 agent | 当前实现快照与用户确认的产品方向 |
 | 5 | Agent Studio 作为未来个人管理系统的模块，由统一壳子或看板承载 | 用户于 2026-11-26 确认的方向；壳子暂不在当前阶段实现 |
-| 6 | 本工作区维护设计文档与静态评审原型；实现代码在独立代码项目维护，代码可反向引用文档 | 用户于 2026-11-26 明确的真相源边界 |
+| 6 | 本工作区维护设计文档与静态评审原型；实现代码在独立代码项目维护，代码可反向引用文档 | 用户于 2026-11-26 明确的真相源边界。**→ 2026-12-01 更新：初版代码已删，后续若重启实现再议代码去向** |
 
 ### 待定项
 
@@ -85,11 +86,13 @@ skill/
 
 | 资产 | 位置 | 规模 | 状态 | 层 |
 |---|---|---|---|---|
-| Agent Studio 后端 | `E:\claudeProjects\agent-studio\backend\main.py` | 692 行 / 24.7 KB | ✅ 完整实现 | 运行时（不在本工作区） |
-| React 前端 | `E:\claudeProjects\agent-studio\frontend\` | 仅依赖清单 | ❌ **源码为空** | 运行时 |
-| 静态模拟原型 | `30-agent/引入-AgentStudio/mockup/index.html` | 774 行 / 38.2 KB | ✅ 完整交互演示 | 原文（已迁入） |
+| **自定义子 agent** | `C:\Users\15402\.claude\agents\worker.md` | — | ✅ **现行**（执行型，脑随主会话继承） | 运行时 |
+| **跨厂商派工器** | `30-agent/04-派工器.py` | — | ✅ **现行**（+ `~/.claude/model-dict/` 三份字典脑） | 运行时 |
+| Agent Studio 后端 | `E:\claudeProjects\agent-studio\backend\main.py` | 692 行 / 24.7 KB | ⚠️ **已删**（2026-12-01 移入回收站） | ~~运行时~~ |
+| React 前端 | `E:\claudeProjects\agent-studio\frontend\` | 仅依赖清单 | ❌ 源码为空，**已随之删除** | ~~运行时~~ |
+| 静态模拟原型 | `30-agent/引入-AgentStudio/mockup/index.html` | 774 行 / 38.2 KB | ✅ 完整交互演示（2026-12-01 自回收站恢复迁入） | 原文（已迁入） |
 | 功能产品文档 | `30-agent/01-AgentStudio功能产品文档.md` | 29 KB | ✅ 本轮补齐 | 自产 |
-| 工具自身配置 | `data/settings.json` | — | ⚠️ **尚未落盘** | 运行时 |
+| 工具自身配置 | `data/settings.json` | — | ⚠️ **尚未落盘**（随初版代码删除，作废） | ~~运行时~~ |
 
 ### 2. 现状一句话
 
@@ -145,8 +148,8 @@ Agent Studio 已部分回答其中 5 项（详见 `01` 文档 §4 对照表）�
 | 要查某个具体功能怎么用、有什么坑 | `01` 文档 |
 | **要看业务整体怎么跑** | `01` 文档的「主体业务流程图」小节 · 或 `40-预览\` 的可视化页 |
 | 要看界面长什么样 | 双击 `引入-AgentStudio\mockup\index.html` |
-| 要看真实代码 | `E:\claudeProjects\agent-studio\backend\main.py`（只读） |
-| 要改 agent 配置 | 通过 Agent Studio 安全修改；代码与运行时由独立代码项目管理 |
+| 要看真实代码 | ~~`E:\claudeProjects\agent-studio\backend\main.py`~~ **已删**（2026-12-01）——需要时从回收站还原 |
+| 要改 agent 配置 | Claude Code 原生：直接编辑 `~/.claude/agents/*.md`；跨厂商脑：编辑 `~/.claude/model-dict/*.json` |
 
 ### 3. 与本工作区其他类的衔接
 
