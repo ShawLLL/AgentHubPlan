@@ -76,16 +76,18 @@ def main():
         ANTHROPIC_MODEL=d["model"],
         CLAUDE_CONFIG_DIR=DISPATCH_CONFIG_DIR,
     )
-    cmd = [claude, "-p", task, "--model", d["model"], "--allowedTools", args.allowedTools]
+    cmd = [claude, "-p", "--model", d["model"], "--allowedTools", args.allowedTools]
     if args.resume:
         cmd += ["--resume", args.resume]
     if args.json:
         cmd += ["--output-format", "json"]
 
     try:
-        r = subprocess.run(cmd, env=env, cwd=args.cwd, capture_output=True,
-                           text=True, encoding="utf-8", errors="replace",
-                           timeout=args.timeout)
+        # 任务书经 stdin 传入，不进 argv：Windows 下 claude.CMD 经 cmd.exe /c
+        # 转发命令行，多行/含特殊字符的长 argv 会被拆坏（实测：尾部 --output-format 丢失）
+        r = subprocess.run(cmd, env=env, cwd=args.cwd, input=task,
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=args.timeout)
     except subprocess.TimeoutExpired:
         sys.exit(f"[派工器] 超时（{args.timeout}s）——子会话可能卡住，检查任务书是否自包含")
 
