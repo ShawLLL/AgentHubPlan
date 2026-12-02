@@ -215,7 +215,11 @@
   .kpi-num small { font-size: 14px; font-weight: 700; margin-left: 4px; }
   .kpi-foot { font-size: 12px; opacity: .88; font-weight: 500; }
 
-  .bento-mid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 16px; margin-bottom: 18px; }
+  .bento-mid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 16px; margin-bottom: 18px; flex: 1; min-height: 0; }
+  .bento-mid > .card { display: flex; flex-direction: column; min-height: 0; }
+  .bento-mid .matrix-table tbody tr:last-child td { border-bottom: 0; }
+  .bento-mid .card > .action-list, .bento-mid .card > .flat-sec-title, .bento-mid .card > #feedList { flex-shrink: 0; }
+  .bento-mid .card > .matrix-table { flex: 1; align-content: start; }
   .card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
   .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
   .card-title { font-size: 17px; font-weight: 800; margin: 0; }
@@ -447,6 +451,8 @@
   @media (max-width: 1020px) {
     .bento-kpi { grid-template-columns: repeat(2, 1fr); }
     .bento-mid, .bento-bot, .split-layout, .grid-2 { grid-template-columns: 1fr; }
+    .bento-mid { flex: none; }
+    .bento-mid > .card { min-height: auto; }
     /* 窄屏单列：恢复页面级滚动，面板自适应高度 */
     .main { height: auto; overflow: visible; }
     .view.active { overflow: visible; }
@@ -521,7 +527,7 @@
 
   <!-- 右侧主工作区 -->
   <main class="main">
-    <div class="topbar">
+    <div class="topbar" style="display:none">
       <div class="search-wrap">
         <input id="globalSearch" class="search-input" placeholder="全局搜索记忆、Skill 名称、Agent 或项目路径…">
       </div>
@@ -1287,6 +1293,8 @@ function toast(msg) {
 function switchTab(tabId) {
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabId));
+  // 总览是仪表盘：隐藏全局搜索条，避免孤零零浮在顶部
+  document.querySelector('.topbar').style.display = tabId === 'overview' ? 'none' : 'flex';
 }
 
 /* ====== 总览渲染（全部数字实时联动） ====== */
