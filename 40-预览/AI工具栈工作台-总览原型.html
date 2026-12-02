@@ -457,7 +457,13 @@
     .sidebar { border-right: 0; border-bottom: 1.5px solid var(--soft-border); }
   }
   /* ===== Skill 域子视图（2026-12-02 W1 评审补齐） ===== */
-  .sk-subnav { margin-bottom: 6px; }
+  /* 页签栏：与内容筛选 pills 明确分层 —— 页签=切换模块，sk-quick=快捷跳转，filter-pill=内容筛选 */
+  .sk-tabbar { display: flex; align-items: center; gap: 2px; border-bottom: 2px solid var(--soft-border); margin: 4px 0 14px; }
+  .sk-tab { border: 0; background: none; padding: 9px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .sk-tab:hover { color: var(--ink); }
+  .sk-tab.on { color: var(--ink); border-bottom-color: var(--border); }
+  .sk-quick { margin-left: auto; display: flex; gap: 6px; }
+  .sk-quick .btn-ghost { font-size: 11.5px; padding: 4px 10px; color: var(--muted); }
   .sk-diff { border: 1px solid var(--soft-border); border-radius: 8px; overflow: hidden; font: 12px/1.7 ui-monospace, Consolas, monospace; }
   .sk-diff-file { padding: 7px 12px; background: #FAF8F3; font-weight: 700; border-bottom: 1px solid var(--soft-border); display: flex; justify-content: space-between; }
   .sk-diff-file span { color: var(--muted); font-weight: 600; }
@@ -685,22 +691,20 @@
 
     <!-- 3. Skill 资产 Tab（9→1 极简两栏） -->
     <section id="tab-skills" class="view">
-      <!-- Skill 域子导航（对应 02-skill管理工具 六模块：资产/来源/审核/部署/安全/历史） -->
-      <div class="sk-subnav seg-pills" id="skSubnav">
-        <button class="seg-pill on" data-skv="assets">资产管理</button>
-        <button class="seg-pill" data-skv="sources">来源管理</button>
-        <button class="seg-pill" data-skv="review">候选审核</button>
-        <button class="seg-pill" data-skv="deploy">部署与升级</button>
-        <button class="seg-pill" data-skv="security">安全审核</button>
-        <button class="seg-pill" data-skv="history">操作历史</button>
-      </div>
-
-      <!-- 快捷入口（原文 §5.1：总览须有快捷入口） -->
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">
-        <button class="btn-ghost" data-skv-jump="sources">⇧ 添加来源</button>
-        <button class="btn-ghost" data-skv-jump="review">⟳ 检查更新</button>
-        <button class="btn-ghost" data-skv-jump="deploy">▣ 注册项目</button>
-        <button class="btn-ghost" data-skv-jump="history">☷ 最近操作</button>
+      <!-- Skill 域页签栏：左=六模块页签，右=快捷入口（对应 02-skill管理工具 六模块） -->
+      <div class="sk-tabbar" id="skSubnav">
+        <button class="sk-tab on" data-skv="assets">资产管理</button>
+        <button class="sk-tab" data-skv="sources">来源管理</button>
+        <button class="sk-tab" data-skv="review">候选审核</button>
+        <button class="sk-tab" data-skv="deploy">部署与升级</button>
+        <button class="sk-tab" data-skv="security">安全审核</button>
+        <button class="sk-tab" data-skv="history">操作历史</button>
+        <div class="sk-quick">
+          <button class="btn-ghost" data-skv-jump="sources">⇧ 添加来源</button>
+          <button class="btn-ghost" data-skv-jump="review">⟳ 检查更新</button>
+          <button class="btn-ghost" data-skv-jump="deploy">▣ 注册项目</button>
+          <button class="btn-ghost" data-skv-jump="history">☷ 最近操作</button>
+        </div>
       </div>
 
       <div data-skv-view="assets">
@@ -1975,10 +1979,10 @@ $('#healthCard').onclick = () => { switchTab('skills'); toast('已定位到待�
 /* ===== Skill 域子视图切换 ===== */
 function showSkv(id) {
   document.querySelectorAll('[data-skv-view]').forEach(x => { x.hidden = x.dataset.skvView !== id; });
-  document.querySelectorAll('#skSubnav .seg-pill').forEach(x => x.classList.toggle('on', x.dataset.skv === id));
+  document.querySelectorAll('#skSubnav .sk-tab').forEach(x => x.classList.toggle('on', x.dataset.skv === id));
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('#skSubnav .seg-pill').forEach(b => { b.onclick = () => showSkv(b.dataset.skv); });
+document.querySelectorAll('#skSubnav .sk-tab').forEach(b => { b.onclick = () => showSkv(b.dataset.skv); });
 document.querySelectorAll('[data-skv-jump]').forEach(b => { b.onclick = () => showSkv(b.dataset.skvJump); });
 
 renderAll();
