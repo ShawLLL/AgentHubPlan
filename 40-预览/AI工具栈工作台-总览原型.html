@@ -800,7 +800,7 @@
             <tbody>
               <tr><td><b>team-skills</b></td><td>Git 仓库</td><td class="file-path">github.com/works/skills</td><td>42</td><td>3 分钟前</td><td><span class="mini-pill g">连接正常</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px">管理</button></td></tr>
               <tr><td><b>personal-skills</b></td><td>本地目录</td><td class="file-path">D:\skills</td><td>18</td><td>今天 09:10</td><td><span class="mini-pill g">已同步</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px">管理</button></td></tr>
-              <tr><td><b>community-skills</b></td><td>Git 仓库</td><td class="file-path">github.com/community/agent-skills</td><td>126</td><td>昨天</td><td><span class="mini-pill y">授权过期</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('失败原因已展示在来源行（AC-09，演示）')">修复</button></td></tr>
+              <tr><td><b>community-skills</b></td><td>Git 仓库</td><td class="file-path">github.com/community/agent-skills</td><td>126</td><td>昨天</td><td><span class="mini-pill y">授权过期</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('失败原因已展示在来源行（AC-41，演示）')">修复</button></td></tr>
             </tbody>
           </table>
         </div>
@@ -829,13 +829,13 @@
               </tr>
               <tr>
                 <td><b>shell-helper</b></td><td>v0.9.1</td><td><b>v0.9.2</b></td><td>community-skills</td><td>1 个文件 · +5 / −1</td><td><span class="mini-pill p">高风险 · 已隔离</span></td>
-                <td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('高风险候选已隔离，人工复核后方可解除（AC-08，演示）')">去复核</button></td>
+                <td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('高风险候选已隔离，人工复核后方可解除（AC-40，演示）')">去复核</button></td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="flat-sec" style="margin-bottom:0">
-          <div class="flat-sec-title">逐文件差异 · git-guardrails v1.2（AC-28：可逐文件查看候选与当前版本差异）</div>
+          <div class="flat-sec-title">逐文件差异 · git-guardrails v1.2（AC-38：可逐文件查看候选与当前版本差异）</div>
           <div class="sk-diff">
             <div class="sk-diff-file">SKILL.md <span>+8 / −2</span></div>
             <div class="diff-add">+ 执行 reset --hard 前必须先输出将丢失的提交列表</div>
@@ -868,7 +868,7 @@
           </table>
         </div>
         <div class="flat-sec">
-          <div class="flat-sec-title">批量部署预览（目标 / 版本 / 差异 / 覆盖风险 / 预计影响，AC-13）</div>
+          <div class="flat-sec-title">批量部署预览（目标 / 版本 / 差异 / 覆盖风险 / 预计影响，AC-45）</div>
           <div style="font-size:12.5px;line-height:2;color:var(--ink)">
             目标：<b>Memory Project</b> · 变更：<b>git-guardrails v1.1 → v1.2</b>（2 个文件）<br>
             覆盖风险：<span class="mini-pill g">无本地修改，可安全覆盖</span> · 预计影响：挂载点即时生效，部署前自动备份
@@ -878,7 +878,7 @@
           </div>
         </div>
         <div class="flat-sec" style="margin-bottom:0">
-          <div class="flat-sec-title">任务进度与明细（异步 · 成功/失败明细 · 失败重试入口，AC-13）</div>
+          <div class="flat-sec-title">任务进度与明细（异步 · 成功/失败明细 · 失败重试入口，AC-45）</div>
           <table class="matrix-table">
             <thead><tr><th>目标</th><th>内容</th><th>结果</th><th>操作</th></tr></thead>
             <tbody>
@@ -891,7 +891,7 @@
 
       <!-- ===== 子视图：安全审核（对应 05-安全审核 · 原文 §5.8） ===== -->
       <div data-skv-view="security" hidden>
-        <div class="notice-bar yellow">⚠ 安全检查 ≠ 可信认证：外部来源 Skill 的执行风险提示在详情页<b>持续展示，检查通过也不消失</b>（AC-22）。规则作用范围层级（全局 / Skill / 项目）待拍板。</div>
+        <div class="notice-bar yellow">⚠ 安全检查 ≠ 可信认证：外部来源 Skill 的执行风险提示在详情页<b>持续展示，检查通过也不消失</b>（AC-54）。规则作用范围层级（全局 / Skill / 项目）待拍板。</div>
         <div class="filter-bar">
           <div class="filter-actions">
             <button class="btn-ghost" onclick="toast('规则清单与阈值待安全设计专项拍板（总图待定 #5，演示）')">⚙ 审核规则设置</button>
@@ -903,7 +903,7 @@
             <thead><tr><th>Skill</th><th>检查项</th><th>级别</th><th>命中文件</th><th>证据</th><th>处置状态</th><th></th></tr></thead>
             <tbody>
               <tr><td><b>shell-helper</b> v0.9.2</td><td>检测到外部下载并执行命令</td><td><span class="mini-pill y">中风险</span></td><td class="file-path">scripts/install.sh</td><td class="file-path">curl … | bash</td><td><span class="mini-pill b">待人工复核</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px">查看</button></td></tr>
-              <tr><td><b>unknown-tool</b> v1.0</td><td>包含未声明的可执行文件</td><td><span class="mini-pill p">高风险</span></td><td class="file-path">bin/runner</td><td class="file-path">未在 SKILL.md 声明</td><td><span class="mini-pill p">隔离中 · 阻止部署</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('复核结论（放行/维持）将写入操作历史（AC-21，演示）')">复核</button></td></tr>
+              <tr><td><b>unknown-tool</b> v1.0</td><td>包含未声明的可执行文件</td><td><span class="mini-pill p">高风险</span></td><td class="file-path">bin/runner</td><td class="file-path">未在 SKILL.md 声明</td><td><span class="mini-pill p">隔离中 · 阻止部署</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('复核结论（放行/维持）将写入操作历史（AC-53，演示）')">复核</button></td></tr>
             </tbody>
           </table>
         </div>
@@ -922,7 +922,7 @@
           <table class="matrix-table">
             <thead><tr><th>时间</th><th>操作</th><th>对象</th><th>操作者 · 来源</th><th>输入 → 输出</th><th>结果</th><th></th></tr></thead>
             <tbody>
-              <tr><td>今天 11:42</td><td>升级</td><td>writing-shape · Memory Project</td><td>林 · 手动</td><td>v2.3 → v2.4</td><td><span class="mini-pill g">成功</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('已打开操作前后文件差异（AC-24，演示）')">查看差异</button></td></tr>
+              <tr><td>今天 11:42</td><td>升级</td><td>writing-shape · Memory Project</td><td>林 · 手动</td><td>v2.3 → v2.4</td><td><span class="mini-pill g">成功</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px" onclick="toast('已打开操作前后文件差异（AC-56，演示）')">查看差异</button></td></tr>
               <tr><td>今天 10:24</td><td>批量部署</td><td>git-guardrails · 2 个项目</td><td>林 · 手动</td><td>v1.1 → v1.2</td><td><span class="mini-pill y">1 成功 / 1 失败已回滚</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px">重试</button> <button class="btn-ghost" style="font-size:12px;padding:4px 9px">查看原因</button></td></tr>
               <tr><td>今天 09:10</td><td>来源检查</td><td>team-skills</td><td>定时 · 来源</td><td>— → 4 个候选</td><td><span class="mini-pill g">成功</span></td><td>—</td></tr>
               <tr><td>昨天 16:08</td><td>提取</td><td>ruyi-crud-gen · RuyiAdmin</td><td>林 · 手动</td><td>本地 → 中央库</td><td><span class="mini-pill g">成功</span></td><td><button class="btn-ghost" style="font-size:12px;padding:4px 9px">查看差异</button></td></tr>
@@ -933,7 +933,7 @@
           <div class="flat-sec-title">备份与恢复（手动 / 定时 / 恢复 / 导入导出）</div>
           <div style="font-size:12.5px;color:var(--muted);line-height:2">
             上次手动备份：今天 09:00 · 定时备份：每日 02:00（已启用）<br>
-            <span class="mini-pill y">昨日定时备份失败，已可见告警（AC-27）</span> · 备份覆盖 SQLite + Git + 文件并校验一致（原文架构 §4）
+            <span class="mini-pill y">昨日定时备份失败，已可见告警（AC-59）</span> · 备份覆盖 SQLite + Git + 文件并校验一致（原文架构 §4）
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
             <button class="btn-primary" onclick="toast('已创建一致性备份（演示）')">立即备份</button>
