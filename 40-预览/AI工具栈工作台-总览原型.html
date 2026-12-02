@@ -66,26 +66,6 @@
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
 
-  .proto-banner {
-    background: #181E1B;
-    color: #D8E2DC;
-    font-size: 11px;
-    padding: 5px 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-  }
-  .proto-banner strong { color: #8CE99A; font-weight: 700; }
-  .proto-banner span { opacity: .88; }
-  .proto-banner .tag {
-    margin-left: auto;
-    background: #2B332E;
-    padding: 2px 8px;
-    border-radius: 99px;
-    color: #FFE066;
-  }
-
   .app {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr);
@@ -277,6 +257,7 @@
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 12px;
+    min-height: 46px;
     flex-wrap: wrap;
   }
   .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -480,7 +461,8 @@
   }
   /* ===== Skill 域子视图（2026-12-02 W1 评审补齐） ===== */
   /* 页签栏：与内容筛选 pills 明确分层 —— 页签=切换模块，sk-quick=快捷跳转，filter-pill=内容筛选 */
-  .sk-tabbar { display: flex; align-items: center; gap: 2px; border-bottom: 2px solid var(--soft-border); margin: 4px 0 14px; }
+  .sk-tabbar { display: flex; align-items: center; gap: 2px; border-bottom: 2px solid var(--soft-border); margin: 0 0 12px; min-height: 46px; }
+  .list-filters { padding: 10px 14px; border-bottom: 1px solid #F0EEE8; flex-shrink: 0; }
   .sk-tab { border: 0; background: none; padding: 9px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
   .sk-tab:hover { color: var(--ink); }
   .sk-tab.on { color: var(--ink); border-bottom-color: var(--border); }
@@ -492,17 +474,10 @@
   .sk-diff-file + .diff-add, .sk-diff-file + .diff-del { border-top: 0; }
   .diff-add { padding: 3px 12px; background: #E9FAEE; color: #1B5E20; border-top: 1px solid #F0EEE8; }
   .diff-del { padding: 3px 12px; background: #FDEEEE; color: #8E2B2B; border-top: 1px solid #F0EEE8; }
-  [data-skv-view][hidden] { display: none; }
+  .view.active > [data-skv-view][hidden] { display: none; }
 </style>
 </head>
 <body>
-
-<div class="proto-banner">
-  <strong>原型声明</strong>
-  <span>用途：AI 工具栈工作台完整交互原型（总览 + 记忆系统 + Skill 资产 + Agent 配置）</span>
-  <span>· 统一架构：1 条筛选条 + 左清单 + 右平铺直改，零多级菜单套娃</span>
-  <span class="tag">40-预览/AI工具栈工作台-总览原型.html</span>
-</div>
 
 <div class="app">
   <!-- 左侧边栏 -->
@@ -730,24 +705,22 @@
       </div>
 
       <div data-skv-view="assets">
-      <div class="filter-bar">
-        <div class="filter-pills" id="skillFilterPills">
-          <button class="filter-pill on" data-sf="all">全部 Skill</button>
-          <button class="filter-pill" data-sf="mounted">已挂载当前视图</button>
-          <button class="filter-pill" data-sf="local">本地待提取</button>
-          <button class="filter-pill" data-sf="update">有上游更新</button>
-        </div>
-        <div class="filter-actions">
-          <button class="btn-ghost" id="scanSkillBtn">⟳ 扫描本地 Skill</button>
-          <button class="btn-primary" id="newSkillBtn">＋ 新建 Skill</button>
-        </div>
-      </div>
-
       <div class="split-layout">
         <div class="list-panel">
           <div class="panel-top">
             <strong style="font-size:14px">Skill 资产 (<span id="skillListCount">0</span>)</strong>
-            <span style="font-size:11.5px;color:var(--muted)">中央库 + 本地</span>
+            <span style="display:flex;gap:6px">
+              <button class="btn-ghost" id="scanSkillBtn" style="font-size:12px;padding:4px 9px">⟳ 扫描</button>
+              <button class="btn-primary" id="newSkillBtn" style="font-size:12px;padding:4px 9px">＋ 新建</button>
+            </span>
+          </div>
+          <div class="list-filters">
+            <div class="filter-pills" id="skillFilterPills">
+              <button class="filter-pill on" data-sf="all">全部</button>
+              <button class="filter-pill" data-sf="mounted">已挂载</button>
+              <button class="filter-pill" data-sf="local">本地待提取</button>
+              <button class="filter-pill" data-sf="update">有更新</button>
+            </div>
           </div>
           <div class="list-scroll" id="skillList"></div>
         </div>
@@ -969,6 +942,14 @@
 
     <!-- 4. Agent 配置 Tab（极简两栏平铺） -->
     <section id="tab-agents" class="view">
+      <div class="filter-bar">
+        <div class="filter-pills" id="agentScopePills">
+          <button class="filter-pill on" data-af="all">全部作用域</button>
+          <button class="filter-pill" data-af="global">仅全局</button>
+          <button class="filter-pill" data-af="proj">仅项目</button>
+        </div>
+        <div class="filter-actions"><span style="font-size:11.5px;color:var(--muted)">模型映射在「模型字典」页签统一管理</span></div>
+      </div>
       <div class="split-layout">
         <div class="list-panel">
           <div class="panel-top">
@@ -1545,7 +1526,8 @@ function renderAgents() {
   const list = agents.filter(a => {
     const matchCtx = currentCtx === 'all' || a.scope === currentCtx || a.scope === 'global';
     const matchQ = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
-    return matchCtx && matchQ;
+    const matchAf = agentFilter === 'all' || (agentFilter === 'global' ? a.scope === 'global' : a.scope !== 'global');
+    return matchCtx && matchQ && matchAf;
   });
 
   $('#agentCount').textContent = list.length;
@@ -1997,6 +1979,17 @@ $('#importFromSettingsBtn').onclick = () => {
 
 $('#syncBtn').onclick = () => toast('已刷新本地配置扫描（原型模拟）');
 $('#healthCard').onclick = () => { switchTab('skills'); toast('已定位到待处理的 Skill 与记忆'); };
+
+/* ===== Agent 作用域筛选 ===== */
+let agentFilter = 'all';
+$$('#agentScopePills .filter-pill').forEach(p => {
+  p.onclick = () => {
+    $$('#agentScopePills .filter-pill').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    agentFilter = p.dataset.af;
+    renderAgents();
+  };
+});
 
 /* ===== Skill 域子视图切换 ===== */
 function showSkv(id) {
