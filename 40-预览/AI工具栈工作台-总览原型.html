@@ -294,7 +294,19 @@
     display: grid;
     grid-template-columns: 340px minmax(0, 1fr);
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
+    --split-h: calc(100vh - 240px);
+  }
+  .split-layout > .list-panel {
+    height: var(--split-h);
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+  }
+  .split-layout > .editor-panel {
+    height: var(--split-h);
+    min-height: 460px;
+    overflow-y: auto;
   }
   .list-panel {
     background: #FFFFFF;
@@ -310,7 +322,7 @@
     align-items: center;
     justify-content: space-between;
   }
-  .list-scroll { max-height: 620px; overflow-y: auto; }
+  .list-scroll { flex: 1; min-height: 0; overflow-y: auto; }
   .list-item {
     padding: 14px 18px;
     border-bottom: 1px solid #F0EEE8;
@@ -451,6 +463,9 @@
   @media (max-width: 1020px) {
     .bento-kpi { grid-template-columns: repeat(2, 1fr); }
     .bento-mid, .bento-bot, .split-layout, .grid-2 { grid-template-columns: 1fr; }
+    .split-layout > .list-panel, .split-layout > .editor-panel { height: auto; min-height: 0; }
+    .split-layout > .editor-panel { overflow-y: visible; }
+    .list-scroll { max-height: 620px; }
   }
   @media (max-width: 720px) {
     .app { grid-template-columns: 1fr; }
