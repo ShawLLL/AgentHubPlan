@@ -184,7 +184,7 @@
   body.theme-dark .swatch.on { outline-color: #8CE99A; }
 
   /* 主工作区 */
-  .main { padding: 22px 30px 34px; max-width: 1560px; width: 100%; }
+  .main { padding: 22px 30px 24px; max-width: 1560px; width: 100%; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
   .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .search-wrap { flex: 1; min-width: 240px; max-width: 460px; }
   .search-input { width: 100%; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--soft-border); background: #FFFFFF; outline: none; }
@@ -194,7 +194,13 @@
   .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #2B8A3E; }
 
   .view { display: none; }
-  .view.active { display: block; }
+  /* 激活视图占满主区剩余高度，内部滚动；分栏面板统一填满，各页签高度一致 */
+  .view.active { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; }
+  .view.active > * { flex-shrink: 0; }
+  .view.active > .split-layout, .view.active > [data-skv-view] { flex: 1; min-height: 0; }
+  .view.active > [data-skv-view] { display: flex; flex-direction: column; }
+  .view.active > [data-skv-view] > * { flex-shrink: 0; }
+  .view.active > [data-skv-view] > .split-layout { flex: 1; min-height: 0; }
 
   /* 通用按钮 */
   .btn-primary { background: #181E1B; color: #FFFFFF; border: 0; border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
@@ -295,20 +301,14 @@
     grid-template-columns: 340px minmax(0, 1fr);
     gap: 16px;
     align-items: stretch;
-    --split-h: calc(100vh - 240px);
   }
-  /* 按各页签顶部内容实际高度校准，避免底部留大块空白 */
-  #tab-agents .split-layout { --split-h: calc(100vh - 130px); }
-  #tab-memory .split-layout, #tab-models .split-layout { --split-h: calc(100vh - 185px); }
   .split-layout > .list-panel {
-    height: var(--split-h);
-    min-height: 460px;
+    min-height: 0;
     display: flex;
     flex-direction: column;
   }
   .split-layout > .editor-panel {
-    height: var(--split-h);
-    min-height: 460px;
+    min-height: 0;
     overflow-y: auto;
   }
   .list-panel {
@@ -466,9 +466,13 @@
   @media (max-width: 1020px) {
     .bento-kpi { grid-template-columns: repeat(2, 1fr); }
     .bento-mid, .bento-bot, .split-layout, .grid-2 { grid-template-columns: 1fr; }
-    .split-layout > .list-panel, .split-layout > .editor-panel { height: auto; min-height: 0; }
+    /* 窄屏单列：恢复页面级滚动，面板自适应高度 */
+    .main { height: auto; overflow: visible; }
+    .view.active { overflow: visible; }
+    .view.active > .split-layout, .view.active > [data-skv-view] { flex: none; }
+    .split-layout > .list-panel { min-height: 0; }
     .split-layout > .editor-panel { overflow-y: visible; }
-    .list-scroll { max-height: 620px; }
+    .list-scroll { flex: none; max-height: 620px; }
   }
   @media (max-width: 720px) {
     .app { grid-template-columns: 1fr; }
