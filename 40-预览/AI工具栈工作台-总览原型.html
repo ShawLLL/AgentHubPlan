@@ -297,6 +297,9 @@
     align-items: stretch;
     --split-h: calc(100vh - 240px);
   }
+  /* 按各页签顶部内容实际高度校准，避免底部留大块空白 */
+  #tab-agents .split-layout { --split-h: calc(100vh - 130px); }
+  #tab-memory .split-layout, #tab-models .split-layout { --split-h: calc(100vh - 185px); }
   .split-layout > .list-panel {
     height: var(--split-h);
     min-height: 460px;
