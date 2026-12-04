@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent Studio · 配置与权限工作台</title>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.left-1{left:.25rem}.right-1{right:.25rem}.top-1{top:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-10{margin-left:2.5rem}.ml-3{margin-left:.75rem}.ml-auto{margin-left:auto}.mr-1{margin-right:.25rem}.mr-auto{margin-right:auto}.mt-1{margin-top:.25rem}.mt-10{margin-top:2.5rem}.mt-2{margin-top:.5rem}.mt-20{margin-top:5rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-3{height:.75rem}.h-5{height:1.25rem}.h-\[30px\]{height:30px}.h-full{height:100%}.w-3{width:.75rem}.w-9{width:2.25rem}.w-\[30px\]{width:30px}.w-\[500px\]{width:500px}.w-full{width:100%}.max-w-2xl{max-width:42rem}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-\[1\.5fr_1fr_1\.5fr_1fr_auto\]{grid-template-columns:1.5fr 1fr 1.5fr 1fr auto}.flex-col{flex-direction:column}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-12{gap:3rem}.gap-16{gap:4rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-8{gap:2rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.space-y-8>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem*var(--tw-space-y-reverse))}.rounded-full{border-radius:9999px}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-l-2{border-left-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-none{border-style:none}.border-\[\#b4531f\]{--tw-border-opacity:1;border-color:rgb(180 83 31/var(--tw-border-opacity,1))}.border-\[\#e8e4dd\]{--tw-border-opacity:1;border-color:rgb(232 228 221/var(--tw-border-opacity,1))}.bg-\[\#4a7c59\]{--tw-bg-opacity:1;background-color:rgb(74 124 89/var(--tw-bg-opacity,1))}.bg-\[\#e8e4dd\]{--tw-bg-opacity:1;background-color:rgb(232 228 221/var(--tw-bg-opacity,1))}.bg-\[\#f5f0e8\]{--tw-bg-opacity:1;background-color:rgb(245 240 232/var(--tw-bg-opacity,1))}.bg-\[\#fbfaf8\]{--tw-bg-opacity:1;background-color:rgb(251 250 248/var(--tw-bg-opacity,1))}.bg-\[\#fdfcfb\]{--tw-bg-opacity:1;background-color:rgb(253 252 251/var(--tw-bg-opacity,1))}.bg-\[\#fff5df\]{--tw-bg-opacity:1;background-color:rgb(255 245 223/var(--tw-bg-opacity,1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.p-10{padding:2.5rem}.p-3{padding:.75rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-10{padding-left:2.5rem;padding-right:2.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-24{padding-bottom:6rem}.pb-8{padding-bottom:2rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pt-10{padding-top:2.5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.align-middle{vertical-align:middle}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.tracking-\[0\.15em\]{letter-spacing:.15em}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-\[\#4a7c59\]{--tw-text-opacity:1;color:rgb(74 124 89/var(--tw-text-opacity,1))}.text-\[\#6b6862\]{--tw-text-opacity:1;color:rgb(107 104 98/var(--tw-text-opacity,1))}.text-\[\#765c21\]{--tw-text-opacity:1;color:rgb(118 92 33/var(--tw-text-opacity,1))}.text-\[\#a83232\]{--tw-text-opacity:1;color:rgb(168 50 50/var(--tw-text-opacity,1))}.text-\[\#b4531f\]{--tw-text-opacity:1;color:rgb(180 83 31/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.line-through{text-decoration-line:line-through}.opacity-30{opacity:.3}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.grayscale{--tw-grayscale:grayscale(100%);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-\[\#fdfcfb\]:hover{--tw-bg-opacity:1;background-color:rgb(253 252 251/var(--tw-bg-opacity,1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}@media (min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+  
+  <style>
+    
+
+    :root {
+      --bg: #fbfaf8;
+      --panel: #ffffff;
+      --line: #e8e4dd;
+      --ink: #1c1b19;
+      --muted: #6b6862;
+      --accent: #b4531f;
+      --success: #4a7c59;
+      --danger: #a83232;
+      --shadow: 0 12px 40px rgba(28, 27, 25, 0.08);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Georgia', 'Songti SC', serif;
+      letter-spacing: -0.01em;
+    }
+
+    .mono {
+      font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+      font-size: 0.9em;
+    }
+
+    .section-spacing {
+      margin-bottom: 48px;
+    }
+
+    .ledger-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 40px;
+    }
+
+    .top-nav {
+      height: 62px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .tab-btn {
+      padding: 0 24px;
+      height: 62px;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-size: 14px;
+      transition: all 0.2s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ledger-btn {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 8px 16px;
+      border-radius: 3px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .ledger-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .ledger-btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .ledger-line {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-num {
+      color: var(--accent);
+      margin-right: 12px;
+      font-style: italic;
+    }
+
+    .inheritance-line {
+      border-left: 1px solid var(--line);
+      margin-left: 12px;
+      padding-left: 24px;
+    }
+
+    .locked-badge {
+      font-size: 10px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 1px 4px;
+      border-radius: 2px;
+      background: #f5f3f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 10px;
+      background: var(--panel);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent);
+    }
+
+    .ledger-table-row {
+      display: grid;
+      grid-template-columns: 40px 180px 1fr 180px 180px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .ledger-table-row:hover {
+      background: #fdfcfb;
+    }
+
+    .ledger-table-row.active {
+      background: #fffdfa;
+      border-left: 3px solid var(--accent);
+      padding-left: -3px;
+    }
+
+    .perm-indicator {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .perm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+      background: var(--line);
+    }
+
+    .perm-dot.active { background: var(--success); }
+    .perm-dot.locked { background: var(--muted); position: relative; }
+    .perm-dot.locked::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 1px, rgba(255,255,255,0.5) 1px, rgba(255,255,255,0.5) 2px);
+    }
+
+    .badge-key { font-size: 11px; color: var(--success); }
+
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      padding: 12px 40px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      z-index: 60;
+    }
+
+    @view-transition {
+      navigation: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <header class="top-nav">
+      <div class="flex items-center">
+        <div class="w-[30px] h-[30px] bg-[#f5f0e8] text-[#b4531f] flex items-center justify-center font-bold border border-[#e8e4dd]">A</div>
+        <span class="serif text-lg font-bold ml-3 tracking-tight">Agent Studio</span>
+      </div>
+      <nav class="ml-10 h-full flex">
+        <button id="nav-config-link" class="tab-btn active">Agent 配置</button>
+        <button id="nav-dict-link" class="tab-btn">模型字典</button>
+      </nav>
+      <div class="ml-auto flex items-center gap-4">
+        <span class="text-[11px] text-[#6b6862] flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" />
+</svg>
+          LOCAL PREVIEW · 2024
+        </span>
+      </div>
+    </header>
+
+    <main class="ledger-container pb-24">
+      <div id="assignPage">
+      <!-- Section 0: Project Overview -->
+      <section class="section-spacing">
+        <div class="flex items-baseline mb-6">
+          <span class="section-num serif text-2xl">§ 0</span>
+          <h1 class="serif text-3xl font-bold tracking-tight">当前项目与基线</h1>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 ledger-line">
+          <div class="md:col-span-2">
+            <label class="field-label">项目名称</label>
+            <div class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-xl text-[#b4531f]">
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+</svg>
+              <select class="serif text-xl font-bold bg-transparent border-none outline-none cursor-pointer">
+                <option>Atlas Web Console</option>
+                <option>Memory Project</option>
+                <option>Agent Studio</option>
+              </select>
+            </div>
+            <div class="mono text-xs text-[#6b6862] mt-2">E:\claudeProjects\atlas-web · main</div>
+          </div>
+          <div>
+            <label class="field-label">子 Agent</label>
+            <div class="serif text-2xl font-bold">04</div>
+            <div class="text-xs text-[#6b6862]">已注册</div>
+          </div>
+          <div>
+            <label class="field-label">运行状态</label>
+            <div class="serif text-2xl font-bold text-[#4a7c59]">04</div>
+            <div class="text-xs text-[#6b6862]">活跃状态 / 1 需检查</div>
+          </div>
+        </div>
+        <div class="flex gap-4 mt-6">
+          <button id="cta-policy" class="ledger-btn">查看全域策略书</button>
+          <button id="cta-history" class="ledger-btn">变更审计日志</button>
+        </div>
+      </section>
+
+      <!-- Section 1: Main Agent Baseline -->
+      <section class="section-spacing">
+        <div class="flex items-baseline mb-6">
+          <span class="section-num serif text-2xl">§ 1</span>
+          <h2 class="serif text-2xl font-bold tracking-tight">主 Agent 基线</h2>
+        </div>
+        <div class="bg-white border border-[#e8e4dd] p-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div>
+              <h3 class="serif text-lg font-bold mb-4">Claude Code · 调度层</h3>
+              <p class="text-[#6b6862] text-sm mb-6">作为当前项目的默认执行入口，承担任务拆解与子任务分发责任。其配置将作为全域子 Agent 的默认继承基准。</p>
+              <div class="space-y-3">
+                <div class="flex justify-between text-sm">
+                  <span class="text-[#6b6862]">默认模型</span>
+                  <span class="mono">deepseek-v4-flash</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-[#6b6862]">运行权限</span>
+                  <span class="font-medium">逐项确认 (Confirmation)</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-[#6b6862]">并发策略</span>
+                  <span class="font-medium">Max 4 Agents</span>
+                </div>
+              </div>
+            </div>
+            <div class="bg-[#fbfaf8] p-6 border-l-2 border-[#b4531f]">
+              <h4 class="text-xs font-bold uppercase tracking-widest text-[#6b6862] mb-3">配置继承规则</h4>
+              <p class="text-xs text-[#6b6862] leading-relaxed">
+                Sub Agent 可独立覆盖模型；权限只允许在基线基础上进行**继承或收窄**，禁止超出主 Agent 的授权范围。父级未授权的项将强制锁定。
+              </p>
+              <button id="cta-edit-main" class="ledger-btn w-full mt-4">修订基线配置</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Sub Agent Ledger -->
+      <section class="section-spacing">
+        <div class="flex items-baseline mb-6">
+          <span class="section-num serif text-2xl">§ 2</span>
+          <h2 class="serif text-2xl font-bold tracking-tight">Sub Agent 配置台账</h2>
+        </div>
+        <div class="border-t border-[#e8e4dd]">
+          <div class="ledger-table-row font-bold text-xs uppercase tracking-wider text-[#6b6862] border-b border-[#e8e4dd] bg-[#fdfcfb]">
+            <div class="px-2">#</div>
+            <div>标识与名称</div>
+            <div>职责摘要</div>
+            <div>模型引用</div>
+            <div>权限摘要</div>
+          </div>
+          
+          <!-- Row 1 -->
+          <div class="ledger-table-row active" onclick="selectAgent(0)">
+            <div class="px-2 text-[#b4531f] font-bold">01</div>
+            <div>
+              <div class="font-bold">代码审查</div>
+              <div class="mono text-[11px] text-[#6b6862]">code-review</div>
+            </div>
+            <div class="text-xs text-[#6b6862] pr-4 italic">检查变更质量、识别风险</div>
+            <div>
+              <div class="text-xs">Claude Sonnet</div>
+              <div class="text-[10px] text-[#6b6862] opacity-60">—— 继承自 §1</div>
+            </div>
+            <div class="perm-indicator">
+              <div class="perm-dot active" title="读取 (已授权)"></div>
+              <div class="perm-dot active" title="写入 (待确认)"></div>
+              <div class="perm-dot" title="执行 (未授权)"></div>
+              <div class="perm-dot" title="网络 (禁用)"></div>
+            </div>
+          </div>
+
+          <!-- Row 2 -->
+          <div class="ledger-table-row" onclick="selectAgent(1)">
+            <div class="px-2 text-[#b4531f] font-bold">02</div>
+            <div>
+              <div class="font-bold">测试工程</div>
+              <div class="mono text-[11px] text-[#6b6862]">test-runner</div>
+            </div>
+            <div class="text-xs text-[#6b6862] pr-4 italic">补充测试并分析失败用例</div>
+            <div>
+              <div class="text-xs font-bold">DeepSeek V4</div>
+              <div class="text-[10px] text-[#b4531f]">◆ 手动覆写</div>
+            </div>
+            <div class="perm-indicator">
+              <div class="perm-dot active"></div>
+              <div class="perm-dot active"></div>
+              <div class="perm-dot active"></div>
+              <div class="perm-dot"></div>
+            </div>
+          </div>
+
+          <!-- Row 3 -->
+          <div class="ledger-table-row" onclick="selectAgent(2)">
+            <div class="px-2 text-[#b4531f] font-bold">03</div>
+            <div>
+              <div class="font-bold">文档整理</div>
+              <div class="mono text-[11px] text-[#6b6862]">docs-writer</div>
+            </div>
+            <div class="text-xs text-[#6b6862] pr-4 italic">维护项目说明与变更记录</div>
+            <div>
+              <div class="text-xs">DeepSeek V4</div>
+              <div class="text-[10px] text-[#6b6862] opacity-60">—— 继承自 §1</div>
+            </div>
+            <div class="perm-indicator">
+              <div class="perm-dot active"></div>
+              <div class="perm-dot"></div>
+              <div class="perm-dot"></div>
+              <div class="perm-dot"></div>
+            </div>
+          </div>
+
+          <!-- Row 4 -->
+          <div class="ledger-table-row text-[#a83232]" onclick="selectAgent(3)">
+            <div class="px-2 font-bold">04</div>
+            <div>
+              <div class="font-bold">安全审查</div>
+              <div class="mono text-[11px] opacity-70">security-audit</div>
+            </div>
+            <div class="text-xs pr-4 italic">检查依赖与敏感信息边界</div>
+            <div>
+              <div class="text-xs font-bold">GLM-5</div>
+              <div class="text-[10px]">◆ 手动覆写</div>
+            </div>
+            <div class="perm-indicator">
+              <div class="perm-dot active"></div>
+              <div class="perm-dot active"></div>
+              <div class="perm-dot"></div>
+              <div class="perm-dot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 flex justify-between items-center">
+          <div class="flex gap-2">
+            <button id="cta-add-agent" class="ledger-btn primary">+ 登记新条目</button>
+            <button id="cta-bulk-edit" class="ledger-btn">批量核准变更</button>
+          </div>
+          <div class="text-xs text-[#6b6862] italic">
+            * 选中条目以在下方查看详细注记及继承链
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Detail Annotation & Inheritance -->
+      <section id="detail-section" class="section-spacing">
+        <div class="flex items-baseline mb-6">
+          <span class="section-num serif text-2xl">§ 3</span>
+          <h2 class="serif text-2xl font-bold tracking-tight">条目详注: 代码审查</h2>
+        </div>
+        
+        <div class="bg-white border border-[#e8e4dd]">
+          <nav class="flex border-b border-[#e8e4dd] bg-[#fdfcfb]">
+            <button class="px-6 py-3 text-xs font-bold border-r border-[#e8e4dd] text-[#b4531f]">基础配置</button>
+            <button id="tab-perm-link" class="px-6 py-3 text-xs font-bold border-r border-[#e8e4dd] text-[#6b6862] hover:bg-white">权限与工具</button>
+            <button class="px-6 py-3 text-xs font-bold border-r border-[#e8e4dd] text-[#6b6862] hover:bg-white">血缘继承</button>
+            <button class="px-6 py-3 text-xs font-bold text-[#6b6862] hover:bg-white ml-auto">高级</button>
+          </nav>
+          
+          <div class="p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+              <!-- Form Left -->
+              <div class="space-y-8">
+                <div class="field">
+                  <label class="field-label">条目名称</label>
+                  <input class="field-input" value="代码审查">
+                </div>
+                <div class="field">
+                  <label class="field-label">职责描述</label>
+                  <textarea class="field-textarea">检查变更质量、识别风险，并提供安全加固建议。</textarea>
+                </div>
+
+                <!-- Full Permissions List: Requested in V2 -->
+                <div class="pt-4">
+                  <h4 class="text-xs font-bold uppercase tracking-widest text-[#6b6862] mb-4">权限细项 (Granular Permissions)</h4>
+                  <div class="space-y-1">
+                    <!-- Item 1: Locked -->
+                    <div class="flex items-center justify-between py-3 border-b border-[#e8e4dd] opacity-60">
+                      <div class="flex flex-col">
+                        <span class="text-sm font-medium">读取项目文件</span>
+                        <span class="text-[10px] text-[#6b6862]">继承自主 Agent · 锁定不可改</span>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs text-[#4a7c59] font-bold">允许</span>
+                        <div class="w-9 h-5 bg-[#4a7c59] rounded-full relative cursor-not-allowed">
+                          <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-1 top-1 text-[8px] text-white">
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="flex items-center justify-between py-3 border-b border-[#e8e4dd]">
+                      <span class="text-sm">写入项目文件</span>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs text-[#6b6862]">确认后</span>
+                        <div class="w-9 h-5 bg-[#4a7c59] rounded-full relative">
+                          <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="flex items-center justify-between py-3 border-b border-[#e8e4dd]">
+                      <span class="text-sm">执行命令</span>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs text-[#6b6862]">确认后</span>
+                        <div class="w-9 h-5 bg-[#4a7c59] rounded-full relative">
+                          <div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="flex items-center justify-between py-3 border-b border-[#e8e4dd]">
+                      <span class="text-sm">网络访问</span>
+                      <div class="flex items-center gap-3">
+                        <span class="text-xs text-[#a83232]">禁止</span>
+                        <div class="w-9 h-5 bg-[#e8e4dd] rounded-full relative">
+                          <div class="absolute left-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 p-3 bg-[#fff5df] text-[#765c21] text-[11px] leading-relaxed">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1 inline-block align-middle">
+  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+  <path d="M12 9v4" />
+  <path d="M12 17h.01" />
+</svg>
+                    父级未授权的权限项会锁定为禁止；子 Agent 不能自行放宽授权范围。
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">角色模板</label>
+                  <select class="field-select">
+                    <option>代码审查员 (Default)</option>
+                    <option>自定义</option>
+                  </select>
+                  <p class="text-[11px] text-[#6b6862] mt-2 italic">选定的角色定义不会锁定具体的 Prompt 行为。</p>
+                </div>
+              </div>
+
+              <!-- Inheritance Visual Right -->
+              <div class="border-l border-[#e8e4dd] pl-10">
+                <h4 class="text-xs font-bold uppercase tracking-widest text-[#6b6862] mb-6">配置血缘 (Traceability)</h4>
+                
+                <div class="space-y-8">
+                  <!-- Level 1 -->
+                  <div class="relative">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="text-xs font-bold">§ 0 项目基线</span>
+                      <span class="locked-badge">SYSTEM DEFAULT</span>
+                    </div>
+                    <div class="text-xs text-[#6b6862] mb-4">默认模型: deepseek-v4 / 权限: MINIMAL_TRUST</div>
+                    
+                    <!-- Level 2 (Indented) -->
+                    <div class="inheritance-line">
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class="text-xs font-bold">§ 1 主 Agent 覆盖</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#b4531f]">
+  <path d="m15 10 5 5-5 5" />
+  <path d="M4 4v7a4 4 0 0 0 4 4h12" />
+</svg>
+                      </div>
+                      <div class="text-xs text-[#6b6862] mb-4">指定模型: deepseek-v4-flash / 授权范围: READ, WRITE_CONFIRM</div>
+
+                      <!-- Level 3 (Deeply Indented) -->
+                      <div class="inheritance-line border-l-2 border-[#b4531f]">
+                        <div class="flex items-center gap-2 mb-2">
+                          <span class="text-xs font-bold text-[#b4531f]">§ 2 当前子 Agent (code-review)</span>
+                        </div>
+                        <div class="space-y-4 mt-4">
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-[#6b6862]">模型配置</span>
+                            <span class="text-[#4a7c59] font-bold">继承 (Inherited)</span>
+                          </div>
+                          <div class="flex items-center justify-between text-xs">
+                            <span class="text-[#6b6862]">网络访问</span>
+                            <div class="flex items-center gap-2">
+                              <span class="locked-badge"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg> 父级锁定禁用</span>
+                              <span class="text-[#6b6862] line-through">Disabled</span>
+                            </div>
+                          </div>
+                          <button id="cta-reset-inherit" class="ledger-btn w-full text-[11px] mt-4">恢复全量继承</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="mt-20 pt-10 border-t border-[#e8e4dd] flex flex-col items-center">
+        <p class="text-[11px] text-[#6b6862] text-center max-w-2xl leading-relaxed">
+          本原型为离线静态模拟；Sub Agent 的模型与权限继承能力需后续对目标 Agent 配置格式进行技术验证。<br>
+          数据驱动: 30-agent/01-AgentStudio功能产品文档.md ｜ 范围: Claude Code 配置管理
+        </p>
+        <div class="flex gap-8 mt-6 opacity-30 grayscale">
+          <span class="text-[10px] font-mono">STAMP_CONFIRMED: 2024-10-24</span>
+          <span class="text-[10px] font-mono">SIGNATURE: AGENT_STUDIO_V0.1</span>
+        </div>
+      </footer>
+      </div><!-- End assignPage -->
+
+      <!-- Section: Model Dictionary Page -->
+      <section id="dictPage" class="hidden">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <div class="text-[11px] text-[#b4531f] font-bold tracking-[0.15em] uppercase mb-2">MODEL PROFILES</div>
+            <h1 class="serif text-3xl font-bold tracking-tight">模型字典</h1>
+            <p class="text-sm text-[#6b6862] mt-1">可复用的模型连接档案；凭据只保存状态，不回显</p>
+          </div>
+          <button id="cta-add-dict" class="ledger-btn primary">＋ 新增配置档</button>
+        </div>
+
+        <div class="bg-white border border-[#e8e4dd] p-10">
+          <h2 class="serif text-xl font-bold mb-2">项目可用配置档</h2>
+          <p class="text-xs text-[#6b6862] mb-8">保存 URL、模型标识与 Key 状态，Agent 按需引用</p>
+
+          <div class="border-t border-[#e8e4dd]">
+            <div class="grid grid-cols-[1.5fr_1fr_1.5fr_1fr_auto] gap-4 py-4 font-bold text-[10px] uppercase tracking-wider text-[#6b6862] border-b border-[#e8e4dd] bg-[#fdfcfb] px-4">
+              <div>友好名称</div>
+              <div>模型标识</div>
+              <div>接口端点 (Endpoint)</div>
+              <div>凭据状态</div>
+              <div>操作</div>
+            </div>
+
+            <!-- Dict Entry 1 -->
+            <div class="grid grid-cols-[1.5fr_1fr_1.5fr_1fr_auto] gap-4 py-6 px-4 border-b border-[#e8e4dd] items-center hover:bg-[#fdfcfb]">
+              <div class="font-bold text-sm">DeepSeek V4 Flash</div>
+              <div class="mono text-xs text-[#6b6862]">deepseek-v4-flash</div>
+              <div class="mono text-xs text-[#6b6862]">ark.cn-beijing.volces.com</div>
+              <div class="text-xs text-[#4a7c59] font-medium flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sm">
+  <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+  <path d="m9 11 3 3L22 4" />
+</svg>
+                Key 已保存
+              </div>
+              <button id="dict-edit-1" class="ledger-btn text-xs">编辑</button>
+            </div>
+
+            <!-- Dict Entry 2 -->
+            <div class="grid grid-cols-[1.5fr_1fr_1.5fr_1fr_auto] gap-4 py-6 px-4 border-b border-[#e8e4dd] items-center hover:bg-[#fdfcfb]">
+              <div class="font-bold text-sm">Claude Sonnet</div>
+              <div class="mono text-xs text-[#6b6862]">claude-sonnet</div>
+              <div class="mono text-xs text-[#6b6862]">api.anthropic.com</div>
+              <div class="text-xs text-[#4a7c59] font-medium flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sm">
+  <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+  <path d="m9 11 3 3L22 4" />
+</svg>
+                Key 已保存
+              </div>
+              <button id="dict-edit-2" class="ledger-btn text-xs">编辑</button>
+            </div>
+
+            <!-- Dict Entry 3 -->
+            <div class="grid grid-cols-[1.5fr_1fr_1.5fr_1fr_auto] gap-4 py-6 px-4 border-b border-[#e8e4dd] items-center hover:bg-[#fdfcfb]">
+              <div class="font-bold text-sm">GLM-5</div>
+              <div class="mono text-xs text-[#6b6862]">glm-5</div>
+              <div class="mono text-xs text-[#6b6862]">open.bigmodel.cn</div>
+              <div class="text-xs text-[#4a7c59] font-medium flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sm">
+  <path d="M21.801 10A10 10 0 1 1 17 3.335" />
+  <path d="m9 11 3 3L22 4" />
+</svg>
+                Key 已保存
+              </div>
+              <button id="dict-edit-3" class="ledger-btn text-xs">编辑</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-[#6b6862] mt-6 text-center italic">此页为演示数据，不保存任何凭据，也不发起连接测试。</p>
+      </section>
+    </main>
+
+    <!-- Sticky Footer for Actions -->
+    <div class="sticky-footer shadow-2xl">
+      <div class="mr-auto flex items-center gap-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#b4531f]">
+  <circle cx="12" cy="12" r="10" />
+  <line x1="12" x2="12" y1="8" y2="12" />
+  <line x1="12" x2="12.01" y1="16" y2="16" />
+</svg>
+        <span class="text-xs font-bold text-[#b4531f]">检测到 2 处未保存的台账变更</span>
+      </div>
+      <button id="footer-cancel-btn" class="ledger-btn">舍弃本轮修订</button>
+      <button id="footer-save-btn" class="ledger-btn primary px-10 font-bold uppercase tracking-widest text-xs">归档并应用变更</button>
+    </div>
+
+    <!-- Modal: Add Agent (Hidden by default) -->
+    <div id="modal-add" class="modal-overlay">
+      <div class="bg-white w-[500px] border border-[#e8e4dd] shadow-2xl p-10">
+        <h2 class="serif text-2xl font-bold mb-8">登记新 Sub Agent 条目</h2>
+        <div class="space-y-6">
+          <div class="field">
+            <label class="field-label">唯一标识 (ID)</label>
+            <input class="field-input mono" placeholder="e.g. researcher-01">
+          </div>
+          <div class="field">
+            <label class="field-label">中文名称</label>
+            <input class="field-input" placeholder="例如：安全审计">
+          </div>
+          <div class="field">
+            <label class="field-label">核心职责说明</label>
+            <textarea class="field-textarea" placeholder="该 Agent 负责的具体任务边界..."></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-10">
+          <button id="modal-cancel-btn" class="ledger-btn">取消</button>
+          <button id="modal-create-btn" class="ledger-btn primary">确认登记</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function selectAgent(index) {
+      const rows = document.querySelectorAll('.ledger-table-row');
+      rows.forEach((row, i) => {
+        if (i > 0) { // Skip header
+          row.classList.toggle('active', i === index + 1);
+        }
+      });
+      // Visual feedback only for prototype
+      const detailTitle = document.querySelector('#detail-section h2');
+      const agentNames = ['代码审查', '测试工程', '文档整理', '安全审查'];
+      detailTitle.textContent = `条目详注: ${agentNames[index]}`;
+    }
+
+    document.getElementById('cta-add-agent').onclick = () => {
+      document.getElementById('modal-add').style.display = 'grid';
+    };
+
+    document.getElementById('modal-cancel-btn').onclick = () => {
+      document.getElementById('modal-add').style.display = 'none';
+    };
+
+    // Simple tab switching simulation
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.onclick = () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.textContent.includes('配置')) {
+          document.getElementById('assignPage').style.display = 'block';
+          document.getElementById('dictPage').style.display = 'none';
+        }
+        if (btn.textContent.includes('字典')) {
+          document.getElementById('assignPage').style.display = 'none';
+        document.getElementById('dictPage').style.display = 'block';
+        }
+      };
+    });
+  </script>
+</body>
+</html>
