@@ -19,8 +19,8 @@ L0 管理模型
 ```
 
 - 代码源（不在本工作区，仅只读引用）：`E:\claudeProjects\agent-studio\`
-- 原文模拟稿：[`引入-AgentStudio/mockup/index.html`](引入-AgentStudio/mockup/index.html)
-- 模型环境配置档评审原型：[`引入-AgentStudio/mockup/model-profiles.html`](引入-AgentStudio/mockup/model-profiles.html)
+- 原文模拟稿：`引入-AgentStudio/mockup/index.html`（该原型目录已删除，链接已失效）
+- 模型环境配置档评审原型：`引入-AgentStudio/mockup/model-profiles.html`（该原型目录已删除，链接已失效）
 
 ### 已确认的事实（非提议，均来自实读）
 
@@ -55,7 +55,7 @@ L0 管理模型
 - Agent 定义继续管理角色、提示词、tools 和权限；项目导入不能覆盖这些字段。
 - 页面分为“Agent 模型分配”和“模型字典”两个入口。分配页默认展示当前项目多个子 Agent，可逐个选档或批量选择后统一保存/取消。字典页管理配置档来源、模型参数、测试状态和引用关系；仍被 Agent 使用的配置档不可直接删除，需先改派。
 - 将配置档逐 Agent 应用的目标交互放入原型；Claude Code 是否支持对子 Agent 独立设置 URL/Key 尚待技术验证，不能当作已实现能力。
-- 静态评审原型：[`model-profiles.html`](引入-AgentStudio/mockup/model-profiles.html)。
+- 静态评审原型：`引入-AgentStudio/mockup/model-profiles.html`（该原型目录已删除）。
 
 ---
 
@@ -394,7 +394,7 @@ Agent Studio 已经**部分回答**了其中几项：
 4. 连接测试显示结果、测试时间和脱敏错误摘要，不显示请求头/密钥。
 5. 删除仍被引用的配置档时，说明引用位置并阻止删除；先改派或解除引用后再删。
 
-交互原型：[`模型环境配置档原型`](引入-AgentStudio/mockup/model-profiles.html)。原型只演示流程，不连接本机文件或远程服务。
+交互原型：模型环境配置档原型（原文件 `引入-AgentStudio/mockup/model-profiles.html`，该原型目录已删除）。原型只演示流程，不连接本机文件或远程服务。
 
 ### 主体业务流程图（先看这个）
 
