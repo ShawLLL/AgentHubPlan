@@ -19,7 +19,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
+BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from config import ensure_storage_on_path  # noqa: E402
@@ -224,7 +224,7 @@ def main() -> int:
 
     # ---------------------------------------------------------------- C 节
     print("\nC. 结构检查")
-    backend_dir = Path(__file__).resolve().parent.parent / "backend"
+    backend_dir = Path(__file__).resolve().parent.parent
     write_calls: list[str] = []
     for py in backend_dir.rglob("*.py"):
         if "__pycache__" in py.parts:

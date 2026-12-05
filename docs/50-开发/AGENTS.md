@@ -7,18 +7,21 @@ AgentHub 工作台（AI 工具栈管理）的开发部分。monorepo 母项目�
 仓库布局（2026-12-06 合并后）：
 
 - `docs/`：方案、规划、决策记录（**真相源**）—— 只读参考，不在那儿写业务代码
-- `src/`：**所有代码和开发文档都在这里**，开发只在本目录内进行
+- `docs/50-开发/`：开发文档（**本文件在这里**）
+- `apps/`：所有 Python 应用（后端宿主 `main.py` / `config.py` / `routers/`，验收脚本 `scripts/`；将来的三域模块、Worker、派工器也放这里）
+- `web/`：前端（React + TypeScript + Vite）
 
-规则分工（2026-12-06 拍板）：根目录 `AGENTS.md` 管总则和 `docs/`；**本文件管 `src/` 开发**。两者冲突时，写 `src/` 代码的事以本文件为准。新会话只会自动加载根目录的 `AGENTS.md` / `CLAUDE.md`，**本文件要主动读**。
+规则分工（2026-12-06 拍板）：根目录 `AGENTS.md` 管总则和 `docs/`；**本文件管 `apps/` 与 `web/` 的开发**。两者冲突时，写代码的事以本文件为准。新会话只会自动加载根目录的 `AGENTS.md` / `CLAUDE.md`，**本文件要主动读**。
 
 ## 先读这四份
 
 | 文件 | 管什么 |
 |---|---|
-| `src/docs/总体计划.md` | 做到哪：进度看板，每行带验收清单路径 |
-| `src/docs/项目管理计划.md` | 怎么管：角色、阶段与闸门、测试体系、风险、用户参与点 |
-| `src/docs/前端重做计划.md` | 当前这一步：7 个步骤 + 验收清单 8 条 |
-| `src/docs/开发规范.md` | 怎么写代码：注释、命名、原子结构、写法（**新写代码必须照它**） |
+| `docs/50-开发/总体计划.md` | 做到哪：进度看板，每行带验收清单路径 |
+| `docs/50-开发/项目管理计划.md` | 怎么管：角色、阶段与闸门、测试体系、风险、用户参与点 |
+| `docs/50-开发/前端重做计划.md` | 当前这一步：7 个步骤 + 验收清单 8 条 |
+| `docs/50-开发/开发规范.md` | 怎么写代码：注释、命名、原子结构、写法（**新写代码必须照它**） |
+| `docs/50-开发/阶段0-测试地基.md` | 正在做这一步：测试断言清单 + 派工分工 |
 
 ## 当前状态（2026-12-05）
 
@@ -58,19 +61,19 @@ AgentHub 工作台（AI 工具栈管理）的开发部分。monorepo 母项目�
 
 ```powershell
 # 后端
-Set-Location 'E:\claudeProjects\agent-workbench'; & 'E:\Python\python.exe' -m uvicorn main:app --app-dir src\backend --host 127.0.0.1 --port 8765 --log-level warning
+Set-Location 'E:\claudeProjects\agent-workbench'; & 'E:\Python\python.exe' -m uvicorn main:app --app-dir apps --host 127.0.0.1 --port 8765 --log-level warning
 
 # 前端
-Set-Location 'E:\claudeProjects\agent-workbench\src\frontend'; & '.\node_modules\.bin\vite.cmd' --host 127.0.0.1 --port 5173 --strictPort
+Set-Location 'E:\claudeProjects\agent-workbench\web'; & '.\node_modules\.bin\vite.cmd' --host 127.0.0.1 --port 5173 --strictPort
 
 # 装前端依赖（必须走 npmmirror，直连 npmjs 会卡死）
-Set-Location 'E:\claudeProjects\agent-workbench\src\frontend'; npm install --registry=https://registry.npmmirror.com --no-audit --no-fund
+Set-Location 'E:\claudeProjects\agent-workbench\web'; npm install --registry=https://registry.npmmirror.com --no-audit --no-fund
 
 # 类型检查
-Set-Location 'E:\claudeProjects\agent-workbench\src\frontend'; & '.\node_modules\.bin\tsc.cmd' --noEmit -p tsconfig.json
+Set-Location 'E:\claudeProjects\agent-workbench\web'; & '.\node_modules\.bin\tsc.cmd' --noEmit -p tsconfig.json
 
 # 验收回归（需后端在跑）
-Set-Location 'E:\claudeProjects\agent-workbench'; & 'E:\Python\python.exe' src\scripts\verify_m1.py
+Set-Location 'E:\claudeProjects\agent-workbench'; & 'E:\Python\python.exe' apps\scripts\verify_m1.py
 ```
 
 ## 环境事实

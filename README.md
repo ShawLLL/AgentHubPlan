@@ -6,7 +6,7 @@ AI 工具栈的管理与设计工作台。这里给 Claude Code 在用的三类�
 - **memory**：记忆系统
 - **agent**：多 agent 配置
 
-本仓库放**文档和代码**：方案文档在 `docs/`，开发代码和开发文档在 `src/`（2026-12-05 决定并入，2026-12-06 执行）。
+本仓库放**文档和代码**：方案文档在 `docs/`，代码在 `apps/`（Python 应用）和 `web/`（前端），开发文档在 `docs/50-开发/`（2026-12-05 决定并入，2026-12-06 执行并重排）。
 
 ## 目录结构
 
@@ -22,13 +22,14 @@ AgentHubPlan/
 │   ├── 10-skill/      skill 域的方案文档
 │   ├── 20-memory/     memory 域的方案文档
 │   ├── 30-agent/      agent 域的方案文档
-│   └── 40-预览/       可评审的 HTML 原型
-└── src/           开发代码与开发文档，只在这里写代码
-    ├── AGENTS.md      开发规则：硬边界、常用命令、环境事实
-    ├── backend/       后端（Python + FastAPI）
-    ├── frontend/      前端（React + TypeScript + Vite）
-    ├── scripts/       验收脚本
-    └── docs/          开发文档：M1 三件套、总体计划、项目管理计划、前端重做计划、开发规范
+│   ├── 40-预览/       可评审的 HTML 原型
+│   └── 50-开发/       开发文档：M1 三件套、总体计划、项目管理计划、前端重做计划、开发规范、阶段 0 标准 + 开发规则 AGENTS.md
+├── apps/          所有 Python 应用：后端宿主、将来的三域模块 / Worker / 派工器
+│   ├── main.py        FastAPI 宿主入口
+│   ├── config.py      存储侧路径注入 + 项目枚举规则
+│   ├── routers/       各域只读路由
+│   └── scripts/       验收脚本
+└── web/           前端（React + TypeScript + Vite）
 ```
 
 ## 从哪读起
@@ -42,6 +43,6 @@ AgentHubPlan/
 
 - `docs/` 里的文档写的相对路径，都相对于 `docs/`。
 - `docs/40-预览/` 下的 HTML 是评审用的模拟页面，不是正式前端。
-- **代码只写在 `src/` 里**；带密钥的文件（如 `.claude/settings.json`）已在 `.gitignore` 里，不提交。
-- `src/docs/` 里的开发文档写于两个仓库合并之前，文中的旧路径这样对应：`D:\AgentManageSystem\` 即本仓库 `docs/`；`backend/`、`frontend/`、`scripts/` 即 `src/` 下的同名目录；`docs/总体计划.md` 这类开发文档在 `src/docs/`。
+- **代码只写在 `apps/` 和 `web/` 里**；带密钥的文件（如 `.claude/settings.json`）已在 `.gitignore` 里，不提交。
+- 开发文档在 `docs/50-开发/`。其中 M1 三件套等旧文档写于目录重排之前，文中的旧路径这样对应：`D:\AgentManageSystem\` 即本仓库 `docs/`；`backend/` 即 `apps/`；`frontend/` 即 `web/`；`scripts/` 即 `apps/scripts/`；`src/docs/` 即 `docs/50-开发/`。
 - 对话和文档里的拍板结论以 `docs/05-规划/` 和 `AGENTS.md` 为准。
