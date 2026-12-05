@@ -1,0 +1,104 @@
+/* ============================================================================
+   语义 token 层 · 三层架构（DR-UI-001 约束 1「颜色语义分离」/ 约束 8「三层 token」）
+
+   L1 基础层  --t-*     原始色值。全仓唯一允许写死色值的地方。
+   L2 语义层  --sem-*   角色色。分四类，互不兼任：
+                          · 中性   canvas / surface / ink / line / muted / faint
+                          · 品牌   accent / accent-soft / accent-ink
+                          · 分类   cat-*  —— 回答「哪个域的资产」（来源徽章用这一类）
+                          · 状态   ok / warn / danger / info —— 回答「现在什么状态」
+   L3 组件层  .xxx     只允许引用 --sem-*，禁止写死色值。
+
+   硬规则：来源徽章只用分类色，索引/降级状态只用状态色，两者不得共用同一颜色。
+   皮肤切换：data-skin 挂在 <html> 上；M1 只实现 light，dark 留位不实现。
+   ========================================================================== */
+
+:root {
+  /* ---- L1 基础层 ---- */
+  --t-canvas: #f6f7f5;
+  --t-surface: #ffffff;
+  --t-surface-2: #f0f2ef;
+  --t-ink: #17211c;
+  --t-muted: #6b756f;
+  --t-faint: #98a19b;
+  --t-line: #e3e7e3;
+  --t-line-strong: #cdd4ce;
+
+  --t-green-900: #105236;
+  --t-green-800: #22734e;
+  --t-green-700: #176b47;
+  --t-green-100: #e7f3ec;
+  --t-green-50: #e8f5ed;
+
+  --t-purple-600: #6557c8;
+  --t-purple-100: #eeecff;
+
+  --t-amber-800: #9a6412;
+  --t-amber-700: #a76516;
+  --t-amber-100: #fff2df;
+  --t-amber-50: #fff3d9;
+
+  --t-blue-600: #246e9b;
+  --t-blue-100: #e7f3fc;
+
+  --t-plum-600: #8b4c78;
+  --t-plum-100: #f8eaf3;
+
+  --t-red-700: #b43e3e;
+  --t-red-50: #fcecec;
+
+  --t-cyan-700: #0f7490;
+  --t-cyan-100: #e0f2f7;
+
+  /* ---- L2 语义层 · 中性 ---- */
+  --sem-canvas: var(--t-canvas);
+  --sem-surface: var(--t-surface);
+  --sem-surface-2: var(--t-surface-2);
+  --sem-ink: var(--t-ink);
+  --sem-muted: var(--t-muted);
+  --sem-faint: var(--t-faint);
+  --sem-line: var(--t-line);
+  --sem-line-strong: var(--t-line-strong);
+
+  /* ---- L2 语义层 · 品牌 ---- */
+  --sem-accent: var(--t-green-700);
+  --sem-accent-soft: var(--t-green-100);
+  --sem-accent-ink: var(--t-green-900);
+
+  /* ---- L2 语义层 · 分类色（域身份） ---- */
+  --sem-cat-memory: var(--t-purple-600);
+  --sem-cat-memory-soft: var(--t-purple-100);
+  --sem-cat-skill: var(--t-amber-700);
+  --sem-cat-skill-soft: var(--t-amber-100);
+  --sem-cat-agent: var(--t-blue-600);
+  --sem-cat-agent-soft: var(--t-blue-100);
+  --sem-cat-model: var(--t-plum-600);
+  --sem-cat-model-soft: var(--t-plum-100);
+
+  /* ---- L2 语义层 · 状态色（运行状态） ---- */
+  --sem-ok: var(--t-green-800);
+  --sem-ok-soft: var(--t-green-50);
+  --sem-warn: var(--t-amber-800);
+  --sem-warn-soft: var(--t-amber-50);
+  --sem-danger: var(--t-red-700);
+  --sem-danger-soft: var(--t-red-50);
+  --sem-info: var(--t-cyan-700);
+  --sem-info-soft: var(--t-cyan-100);
+
+  /* ---- L2 语义层 · 形状 ---- */
+  --sem-radius: 14px;
+  --sem-radius-sm: 10px;
+  --sem-radius-xs: 6px;
+  --sem-shadow: 0 1px 2px rgba(20, 35, 27, 0.04), 0 10px 30px rgba(20, 35, 27, 0.035);
+  --sem-shadow-sm: 0 1px 2px rgba(20, 35, 27, 0.06);
+  --sem-focus: #9dcfb4;
+
+  /* ---- 布局常量（非颜色） ---- */
+  --layout-sidebar: 240px;
+  --layout-header: 64px;
+}
+
+/* 暗色皮肤留位：M1 不实现，仅保证 data-skin 机制在架构上成立（约束 8）。 */
+[data-skin='dark'] {
+  color-scheme: dark;
+}
