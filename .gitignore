@@ -3,3 +3,5 @@ _待删-*/
 .superdesign/
 .obsidian/
 *.local.json
+__pycache__/
+*.pyc
