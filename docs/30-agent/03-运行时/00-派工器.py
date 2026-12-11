@@ -2,16 +2,17 @@
 # -*- coding: utf-8 -*-
 """派工器：读字典 -> 注入环境变量 -> 执行 claude -p -> 回传输出。
 
-职责单一：只管"怎么派"，不管"该不该派"（该不该按 30-agent/11 派工决策表，主 agent 判断）。
+职责单一：只管"怎么派"，不管"该不该派"（该不该派按派工决策表判断，主 agent 负责；
+决策表见 30-agent/01-方案层/01-多厂商集群-功能设计.md，入口纪律见 AGENTS.md §二·6）。
 
 用法:
-  python 04-派工器.py <模型条目名> "<任务书>" [--allowedTools "Read,Grep,Glob"]
+  python 00-派工器.py <模型条目名> "<任务书>" [--allowedTools "Read,Grep,Glob"]
                       [--resume <子会话id>] [--cwd <目录>] [--timeout 秒]
                       [--task-file <任务书路径>] [--json]
-  python 04-派工器.py --role <角色条目名> --task-file "<任务书路径>" [--resume <子会话id>] [--json]
+  python 00-派工器.py --role <角色条目名> --task-file "<任务书路径>" [--resume <子会话id>] [--json]
 
-  给了 --role，工具档、目录、权限模式、上限只认角色字典条目（30-agent/14），命令行不再接受
-  entry / --allowedTools / --cwd / --timeout——否则字典写一套、实际跑另一套，权限就没集中。
+  给了 --role，工具档、目录、权限模式、上限只认角色字典条目（30-agent/01-方案层/03-子agent字典.md），
+  命令行不再接受 entry / --allowedTools / --cwd / --timeout——否则字典写一套、实际跑另一套，权限就没集中。
   模型条目 = ~/.claude/model-dict/<名>.json；角色条目 = ~/.claude/agent-dict/<名>.json。
 
 关键设计（2026-12-01 实测得出）:
